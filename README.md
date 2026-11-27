@@ -38,6 +38,7 @@ command and the web UI are not built yet.
 12. [Tests](#12-tests)
 13. [Model benchmarks](#13-model-benchmarks)
 14. [Known limitations](#14-known-limitations)
+15. [License](#15-license)
 
 ---
 
@@ -1432,3 +1433,21 @@ Ollama. Models that are not pulled are skipped with the command to pull them.
   without a TDoc list spreadsheet (very old ones) are not supported.
 - Some headings are stored with their title repeated (e.g. `4.12a.1 General 4.12a.1 General`), from how
   those headings are encoded in the Word file. It affects only the chunk prefix text.
+
+---
+
+## 15. License
+
+Copyright 2026 Sridhar Bhaskaran
+
+The code in this repository is licensed under the [Apache License 2.0](LICENSE).
+
+The licence covers this repository only, not the material the tool downloads or uses:
+
+- **3GPP specifications, TDocs and meeting reports** are © ETSI and the 3GPP Organizational Partners. They
+  are downloaded at run time into `data/`, which is not part of the repository. Example outputs (for
+  example `docs/examples/`) contain short cited excerpts.
+- **IETF RFCs** are subject to the IETF Trust's Legal Provisions.
+- **Models** are downloaded at run time and come with their own terms: `embeddinggemma` (Gemma Terms of
+  Use), `qwen3:4b-instruct-2507-q4_K_M` (Apache 2.0) and `BAAI/bge-reranker-v2-m3` (Apache 2.0).
+- **Python dependencies** keep their own licences (Apache 2.0, MIT or BSD).
