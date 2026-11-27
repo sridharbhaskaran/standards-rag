@@ -1,0 +1,45 @@
+# Curated query expansion for `explain` (standards_rag.explain.ProcedureHints).
+#
+# A procedure's text often does not share words with the clauses that describe how a layer supports it:
+# "voice call" never appears next to PUSCH slot aggregation. For each procedure family, list per layer:
+#   terms:   searched besides the procedure text (as 3GPP names them);
+#   clauses: always offered to the reranker, even outside the layer's mapped specs in specs.yaml.
+# An entry applies when any `match` word or phrase occurs in the procedure text (case does not matter).
+# Layers are named as in 3gpp-procedure-layout.md; use a path ending ("control path > event exposure") when
+# a name is not unique. Layers not listed for a matching entry get terms suggested by the LLM instead.
+
+voice call:
+  match: [voice, vonr, volte, mmtel, ims call, ims session, ims voice]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [PUSCH repetition type A, slot aggregation pusch-AggregationFactor, configured grant,
+              semi-persistent scheduling, TTI bundling]
+      clauses: ["TS 38.214 §6.1.2.1", "TS 38.321 §5.8", "TS 36.321 §5.4.2.1", "TS 38.300 §19"]
+    RAN layer 2 procedures:
+      terms: [ROHC header compression, discontinuous reception DRX, RLC unacknowledged mode,
+              PDCP duplication]
+      clauses: ["TS 38.323 §5.7", "TS 38.321 §5.7"]
+    RRC procedures:
+      terms: [RRCReconfiguration radio bearer for voice, voice over NR UE capability, PUSCH-Config repetition,
+              MMTEL voice quality and coverage enhancements]
+      clauses: ["TS 38.300 §16.2"]
+    RAN to core interface procedure:
+      terms: [PDU Session Resource Modify, QoS flow setup with 5QI, GBR QoS flow]
+      clauses: ["TS 38.413 §8.2.3"]
+    registration:
+      terms: [IMS voice over PS session supported indication, voice centric UE usage setting]
+    mobility:
+      terms: [EPS fallback for IMS voice, RAT fallback, SRVCC]
+    session setup:
+      terms: [IMS PDU session, P-CSCF discovery and selection, IMS DNN]
+      clauses: ["TS 23.501 §5.16.3.11"]
+    session policy:
+      terms: [Npcf_PolicyAuthorization, AF session with required QoS, PCC rule for IMS media]
+      clauses: ["TS 23.503 §6.1.3.22"]
+    QoS:
+      terms: [5QI 1 conversational voice, GBR QoS flow, dedicated QoS flow for IMS media,
+              network requested PDU session modification]
+      clauses: ["TS 23.501 §5.7.4", "TS 23.502 §4.3.3.2"]
+    ims service layer procedures:
+      terms: [P-CSCF, SIP INVITE, originating session, terminating session, SDP offer answer, preconditions]
+      clauses: ["TS 23.228 §5.6", "TS 24.229 §5.2", "TS 23.501 §5.16.3", "TS 23.502 §4.13.6"]

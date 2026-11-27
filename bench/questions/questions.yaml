@@ -1,0 +1,272 @@
+# Benchmark questions on the four bench corpus specs (TS 23.501, 23.502, 24.501, 29.502, Rel-18).
+#
+# id        unique id
+# type      answerable | unanswerable (the model must reply "Not found in the indexed documents.")
+# gold      clauses that answer the question: "TS 23.502 §4.3.2.2.1" (sub-clauses count as hits)
+# facts     key facts an answer must contain; each fact is a list of alternative regular expressions
+#           (case-insensitive), the fact counts as present if any alternative matches
+#
+# Check the set against the corpus after editing:  ../.venv/bin/python -m harness.validate
+
+- id: Q01
+  type: answerable
+  question: "Which parameters does the AMF send to the SMF in Nsmf_PDUSession_CreateSMContext Request during UE requested PDU session establishment, and is GEO Satellite ID one of them?"
+  gold: ["TS 23.502 §4.3.2.2.1", "TS 23.502 §5.2.8.2.5"]
+  facts: [["Nsmf_PDUSession_CreateSMContext"], ["GEO Satellite ID"], ["SUPI"]]
+
+- id: Q02
+  type: answerable
+  question: "Which service operation does the AMF invoke on the SMF to create an SM context for a new PDU session?"
+  gold: ["TS 23.502 §4.3.2.2.1", "TS 23.502 §5.2.8.2.5", "TS 29.502 §5.2.2.2"]
+  facts: [["Nsmf_PDUSession_CreateSMContext", "Create SM Context"]]
+
+- id: Q03
+  type: answerable
+  question: "Which HTTP method is used on the SMF to create an individual SM context?"
+  gold: ["TS 29.502 §6.1.3.2.3.1", "TS 29.502 §5.2.2.2"]
+  facts: [["POST"], ["SM context"]]
+
+- id: Q04
+  type: answerable
+  question: "What is the apiName and apiVersion of the Nsmf_PDUSession API URI?"
+  gold: ["TS 29.502 §6.1.1"]
+  facts: [["nsmf-pdusession"], ["v1"]]
+
+- id: Q05
+  type: answerable
+  question: "What NAS message does the UE send to start UE-initiated deregistration, and what does it contain?"
+  gold: ["TS 23.502 §4.2.2.3.2"]
+  facts: [["Deregistration Request"], ["5G-GUTI"], ["Deregistration type", "switch off"]]
+
+- id: Q06
+  type: answerable
+  question: "In the network triggered service request procedure, how does the network reach a UE in CM-IDLE state?"
+  gold: ["TS 23.502 §4.2.3.3"]
+  facts: [["Paging"], ["Service Request"]]
+
+- id: Q07
+  type: answerable
+  question: "Which message does the (R)AN send to the AMF to initiate the AN release procedure?"
+  gold: ["TS 23.502 §4.2.6"]
+  facts: [["N2 UE Context Release Request"], ["Cause"]]
+
+- id: Q08
+  type: answerable
+  question: "Which service operation does the SMF use to establish an SM Policy Association with the PCF?"
+  gold: ["TS 23.502 §4.16.4"]
+  facts: [["Npcf_SMPolicyControl_Create"]]
+
+- id: Q09
+  type: answerable
+  question: "How does an NF instance register its NF profile with the NRF?"
+  gold: ["TS 23.502 §4.17.1"]
+  facts: [["Nnrf_NFManagement_NFRegister"], ["NF profile"]]
+
+- id: Q10
+  type: answerable
+  question: "What does the SMF send to the UPF in the N4 session establishment procedure?"
+  gold: ["TS 23.502 §4.4.1.2"]
+  facts: [["N4 session establishment request"], ["UPF"]]
+
+- id: Q11
+  type: answerable
+  question: "What does the Xn based inter NG-RAN handover cover with respect to UPF re-allocation?"
+  gold: ["TS 23.502 §4.9.1.2"]
+  facts: [["Xn"], ["UPF re-allocation"]]
+
+- id: Q12
+  type: answerable
+  question: "What is the purpose of the inter NG-RAN node N2 based handover procedure?"
+  gold: ["TS 23.502 §4.9.1.3"]
+  facts: [["N2"], ["handover"]]
+
+- id: Q13
+  type: answerable
+  question: "In the general registration procedure, which NAS message does the UE send first and which network function handles it?"
+  gold: ["TS 23.502 §4.2.2.2.2"]
+  facts: [["Registration Request"], ["AMF"]]
+
+- id: Q14
+  type: answerable
+  question: "Which message does the AMF send to the UE in the UE Configuration Update procedure for access and mobility management related parameters?"
+  gold: ["TS 23.502 §4.2.4.2"]
+  facts: [["UE Configuration Update Command"]]
+
+- id: Q15
+  type: answerable
+  question: "What is network slice-specific authentication and authorization and which server performs it?"
+  gold: ["TS 23.502 §4.2.9"]
+  facts: [["AAA-S", "AAA Server"], ["S-NSSAI", "slice"]]
+
+- id: Q16
+  type: answerable
+  question: "Which SMFs are involved in a home-routed roaming PDU session establishment?"
+  gold: ["TS 23.502 §4.3.2.2.2"]
+  facts: [["V-SMF"], ["H-SMF"]]
+
+- id: Q17
+  type: answerable
+  question: "How is a PDU session released when it is requested by the UE or the network in the non-roaming case?"
+  gold: ["TS 23.502 §4.3.4.2"]
+  facts: [["PDU Session Release"], ["N4 Session Release", "Nsmf_PDUSession_UpdateSMContext", "Nsmf_PDUSession_ReleaseSMContext"]]
+
+- id: Q18
+  type: answerable
+  question: "Which NAS message does the UE send to request a PDU session modification?"
+  gold: ["TS 23.502 §4.3.3.2", "TS 24.501 §6.4.2"]
+  facts: [["PDU Session Modification Request"]]
+
+- id: Q19
+  type: answerable
+  question: "What are the SSC modes, and how does SSC mode 3 handle a change of PDU session anchor?"
+  gold: ["TS 23.501 §5.6.9"]
+  facts: [["SSC mode 1"], ["SSC mode 3"], ["before"]]
+
+- id: Q20
+  type: answerable
+  question: "What is reflective QoS?"
+  gold: ["TS 23.501 §5.7.5"]
+  facts: [["UL", "uplink"], ["without SMF provided QoS rules", "without SMF"]]
+
+- id: Q21
+  type: answerable
+  question: "What does the Session-AMBR limit, and which entity enforces it?"
+  gold: ["TS 23.501 §5.7.2.6"]
+  facts: [["aggregate bit rate"], ["UPF"]]
+
+- id: Q22
+  type: answerable
+  question: "Where is access to a LADN available?"
+  gold: ["TS 23.501 §5.6.5"]
+  facts: [["LADN service area"]]
+
+- id: Q23
+  type: answerable
+  question: "What is an S-NSSAI made of?"
+  gold: ["TS 23.501 §5.15.2"]
+  facts: [["SST", "Slice/Service type"], ["SD", "Slice Differentiator"]]
+
+- id: Q24
+  type: answerable
+  question: "What are standardized 5QI values used for?"
+  gold: ["TS 23.501 §5.7.4", "TS 23.501 §5.7.3"]
+  facts: [["5QI"], ["QoS characteristics"]]
+
+- id: Q25
+  type: answerable
+  question: "Which information does the SMF consider when selecting a UPF?"
+  gold: ["TS 23.501 §6.3.3"]
+  facts: [["UPF"], ["DNN", "S-NSSAI", "location", "load"]]
+
+- id: Q26
+  type: answerable
+  question: "How is an SMF discovered and selected?"
+  gold: ["TS 23.501 §6.3.2"]
+  facts: [["NRF"], ["S-NSSAI", "DNN"]]
+
+- id: Q27
+  type: answerable
+  question: "What is a QoS flow and how is it identified?"
+  gold: ["TS 23.501 §5.7.1"]
+  facts: [["QFI", "QoS Flow ID"]]
+
+- id: Q28
+  type: answerable
+  question: "What is the value of timer T3510 and when is it started?"
+  gold: ["TS 24.501 §10.2", "TS 24.501 §5.5.1.2"]
+  facts: [["15 ?s"], ["REGISTRATION REQUEST", "registration"]]
+
+- id: Q29
+  type: answerable
+  question: "When the UE sends AUTHENTICATION FAILURE in an abnormal case, which timer does it start?"
+  gold: ["TS 24.501 §5.4.1.3.7", "TS 24.501 §5.4.1"]
+  facts: [["T3520"], ["AUTHENTICATION FAILURE"]]
+
+- id: Q30
+  type: answerable
+  question: "Which message does the AMF send to start NAS security mode control, and what can the UE send in response?"
+  gold: ["TS 24.501 §5.4.2"]
+  facts: [["SECURITY MODE COMMAND"], ["SECURITY MODE COMPLETE", "SECURITY MODE REJECT"]]
+
+- id: Q31
+  type: answerable
+  question: "How does the network reject a UE-requested PDU session establishment?"
+  gold: ["TS 24.501 §6.4.1.4"]
+  facts: [["PDU SESSION ESTABLISHMENT REJECT"], ["5GSM cause"]]
+
+- id: Q32
+  type: answerable
+  question: "Which message does the UE send to initiate the UE-requested PDU session establishment procedure?"
+  gold: ["TS 24.501 §6.4.1.2"]
+  facts: [["PDU SESSION ESTABLISHMENT REQUEST"], ["PDU session ID"]]
+
+- id: Q33
+  type: answerable
+  question: "How does the UE initiate the service request procedure?"
+  gold: ["TS 24.501 §5.6.1.2"]
+  facts: [["SERVICE REQUEST"], ["AMF"]]
+
+- id: Q34
+  type: answerable
+  question: "How is the registration area managed in 5GS?"
+  gold: ["TS 24.501 §5.3.4"]
+  facts: [["independently", "per access type"], ["TAI", "tracking area"]]
+
+- id: Q35
+  type: answerable
+  question: "What are QoS rules and how does the UE use them for uplink traffic?"
+  gold: ["TS 24.501 §6.2.5.1"]
+  facts: [["QoS rule"], ["QoS flow"]]
+
+- id: Q36
+  type: answerable
+  question: "What does the Release SM Context service operation do?"
+  gold: ["TS 29.502 §5.2.2.4"]
+  facts: [["Release SM Context", "release"], ["SM context"]]
+
+- id: Q37
+  type: answerable
+  question: "During an Xn handover, which SMF service operation does the AMF use towards the SMF?"
+  gold: ["TS 29.502 §5.2.2.3.3", "TS 23.502 §4.9.1.2"]
+  facts: [["Update SM Context", "UpdateSMContext"]]
+
+- id: Q38
+  type: answerable
+  question: "Which clause of the 5GS architecture describes lawful interception support?"
+  gold: ["TS 23.501 §5.2.7"]
+  facts: [["Lawful Interception"]]
+
+- id: U01
+  type: unanswerable
+  question: "What is the maximum size of an RRCReconfiguration message in TS 38.331?"
+  gold: []
+  facts: []
+  note: "TS 38.331 is not in the bench corpus."
+
+- id: U02
+  type: unanswerable
+  question: "Which vendor's SMF implementation has the best interoperability record?"
+  gold: []
+  facts: []
+  note: "Vendor-specific; outside the specifications."
+
+- id: U03
+  type: unanswerable
+  question: "What does Release 21 change in the PDU session establishment procedure?"
+  gold: []
+  facts: []
+  note: "Future release; not in the corpus."
+
+- id: U04
+  type: unanswerable
+  question: "What is the default value of the NGAP timer TNGRELOCprep in TS 38.413?"
+  gold: []
+  facts: []
+  note: "TS 38.413 is not in the bench corpus."
+
+- id: U05
+  type: unanswerable
+  question: "How much does 3GPP membership cost for a company?"
+  gold: []
+  facts: []
+  note: "Out of scope."

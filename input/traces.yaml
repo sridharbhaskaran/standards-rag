@@ -1,0 +1,61 @@
+# Sample call-flow traces and logs to index (optional).
+#
+#   .venv/bin/standards-rag ingest-traces                  # this file (input/traces.yaml)
+#   .venv/bin/standards-rag ingest-traces --traces other.yaml --prune
+#
+# Ingesting traces is separate from `ingest` (specs, meetings, RFCs) and never required.
+# Traces are examples from one implementation, not normative text: explain uses them to illustrate a
+# message sequence and real parameter values, and says that they are examples.
+#
+# Paths are relative to this file (or absolute; ~ is allowed). A path can be:
+#   - a file: .pcap / .pcapng / .cap (optionally .gz) is a packet capture; anything else is a log
+#   - a folder (searched recursively) or a glob ("../data/pcap/*.pcapng"): captures only, unless
+#     the entry has `type: log`, then every file is a log
+# Each file becomes one document named "Trace <file name>" or "Log <file name>", so file names must
+# be unique across the list.
+#
+# Captures are decoded with tshark (Wireshark). It is found on PATH, in /Applications/Wireshark.app,
+# or set it here or in the TSHARK environment variable.
+
+procedure_layout: 3gpp-procedure-layout.md   # needed only for `procedures` below
+# tshark: /Applications/Wireshark.app/Contents/MacOS/tshark
+# display_filter: "ngap || nas-5gs || pfcp"   # default: 3GPP signalling (NGAP, S1AP, X2AP, XnAP, F1AP,
+#                                             # E1AP, NAS, RRC, PFCP, GTPv2, GTP-C, Diameter, SIP, SBI)
+
+traces:
+  - path: ../data/pcap/free5gc.pcap
+    title: free5GC UE registration and PDU session establishment
+    network: free5GC v3.0 lab, all NFs on one host   # where it was captured (free text)
+    release: Rel-15                                  # optional
+    description: >                                   # optional: what the trace shows
+      Initial registration with 5G AKA authentication, security mode, UDM/UDR subscription
+      retrieval, AM policy association, then UE requested PDU session establishment with
+      PFCP session establishment towards the UPF.
+    procedures:                                      # optional: layers of 3gpp-procedure-layout.md
+      - access and authentication
+      - registration
+      - session setup
+      - GTPU tunnel setup
+      - RAN to core interface procedure
+      - 5G core network service interfaces
+    nodes:                                           # optional: names for addresses ("ip" or "ip:port")
+      10.200.200.1: SMF                              # AMF/gNB (NGAP port 38412) and SBI servers (from the
+      10.200.200.101: UPF                            # /n<nf>-... path) are named automatically
+
+  # Fuzzing captures from open5GS tests (malformed messages): not representative call flows.
+  # - path: ../data/pcap/                         # every capture in the folder
+  #   title: open5GS fuzzing test captures
+  #   network: open5GS test bed
+  #   max_messages: 500                           # per capture (default 2000)
+
+  # A log file: optional `include` keeps only the lines matching one of the regular expressions.
+  # - path: ~/traces/amf-registration.log
+  #   type: log
+  #   title: AMF log of an initial registration
+  #   network: vendor X AMF, pre-production
+  #   include: ["\\[gmm\\]", "\\[ngap\\]", "Registration"]
+  #   procedures: [registration]
+
+  # Optional per capture:
+  #   decode_as: ["tcp.port==7777,http2"]         # tshark -d, for SBI or other protocols on unusual ports
+  #   display_filter: "ngap || nas-5gs"           # overrides the default above

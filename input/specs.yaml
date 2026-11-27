@@ -1,0 +1,2087 @@
+# Specifications to crawl from the 3GPP archive, and the procedure layers each one covers.
+#
+# For each spec the crawler downloads
+#   <base_url>/<series>_series/<spec>/<spec without dot>-<version code>.zip
+# e.g. 23.502 v18.14.0 -> .../23_series/23.502/23502-ie0.zip
+# Each version field becomes one character: 0-9, then a-z for 10-35.
+#
+# Browse <base_url>/<series>_series/<spec>/ to see which versions exist. If a version is not
+# in the archive, the crawler reports the versions available in the same release.
+
+base_url: https://www.3gpp.org/ftp/Specs/archive
+
+# The procedure layout (a Markdown outline, path relative to this file). Its layers are the
+# sections of every procedure explanation ("standards-rag explain").
+procedure_layout: 3gpp-procedure-layout.md
+
+# Procedure mapping, per spec:
+#   procedures:
+#     - layer: <layer name from the layout, case-insensitive>
+#       clauses: [<clause>, ...]     # optional: the clause and all its sub-clauses
+#     - <layer name>                 # short form: the whole spec covers this layer
+# A layer can be a leaf ("registration") or a parent ("session management procedures");
+# a parent mapping applies to all layers under it. One clause can be mapped to several layers.
+# Changing this mapping needs only a re-run of "standards-rag ingest" (no re-embedding).
+
+# Series-wide rules: every listed spec whose number matches a pattern (* = any characters)
+# gets these layers too, in addition to its own "procedures".
+procedure_rules:
+  - specs: ["38.4*", "36.4*"]          # NG-RAN and E-UTRAN interfaces: NG, Xn, S1, X2 (e.g. 38.413 NGAP)
+    exclude: ["38.47*"]                  # F1 (gNB-CU / gNB-DU) belongs to "CU-DU Split NGRAN Procedures"
+    layers: [RAN to core interface procedure]
+
+# Specifications: all at the latest Rel-18 version in the archive (checked 2026-11-21).
+# Each spec is tagged with:
+#   wg          the primary responsible working group (from the spec's page on 3gpp.org)
+#   covers      the procedures and topics the spec defines (free text; stored in spec_registry.covers)
+#   procedures  the layers of the procedure layout it explains (used by "standards-rag explain")
+# Specs that are not listed here although requested:
+#   24.228  frozen at Rel-5 (v5.15.0); there is no Rel-18 version
+#   33.502  "Security-related events handling" has no Rel-18 version (later releases only)
+#   36.215  not in the 3GPP archive
+#   36.415  not in the 3GPP archive
+#   38.475  only drafts (v0.x); no published version
+# Layers added for this list: "RAN layer 2 procedures" (RLC, PDCP, SDAP), "CU-DU Split NGRAN Procedures"
+# (F1, E1), "Location procedures" (under the service layer, so selectively applicable) and
+# "5G core network service interfaces" (29.500, 29.501, 29.504, 29.510, 29.520, 29.522), and
+# "event exposure" under both mobility management (29.517) and session control path (29.508).
+# A layer name used twice is written with its parent: "control path > event exposure".
+series:
+  - number: "23"            # Stage 2: architecture and procedures
+    specs:
+      - spec: "23.007"      # Restoration procedures
+        version: "18.5.0"
+        wg: CT4
+        covers:
+          - "MME, SGW, PGW, HSS, SGSN restoration"
+          - "Node restart and path failure handling"
+          - "Restoration of bearers and mobility contexts"
+        procedures: [mobility management procedure, session management procedures]
+
+      - spec: "23.203"      # Policy and charging control architecture
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "PCC architecture (PCRF, PCEF, TDF, BBERF)"
+          - "PCC rules and QoS control"
+          - "IP-CAN session establishment, modification, termination"
+          - "Flow based charging and usage monitoring"
+        procedures: [session policy, policy enforcement, QoS, charging procedures]
+
+      - spec: "23.214"      # Architecture enhancements for control and user plane separation of EPC nodes
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "Control and user plane separation of EPC (CUPS)"
+          - "Sxa / Sxb / Sxc sessions"
+          - "UP function selection"
+          - "Packet detection, forwarding and usage reporting rules"
+        procedures: [session setup, GTPU tunnel setup, policy enforcement]
+
+      - spec: "23.228"      # IP Multimedia Subsystem (IMS); Stage 2
+        version: "18.12.0"
+        wg: SA2
+        covers:
+          - "IMS session origination and termination (P-CSCF, S-CSCF, I-CSCF)"
+          - "IMS registration"
+          - "QoS for IMS sessions (dedicated QoS flow for media, policy interaction)"
+        procedures: [ims service layer procedures]
+
+      - spec: "23.218"      # IP Multimedia (IM) session handling; IM call model; Stage 2
+        version: "18.0.0"
+        wg: CT1
+        covers:
+          - "IMS session handling (IM call model)"
+          - "S-CSCF and application server interaction (ISC)"
+          - "Initial filter criteria"
+        procedures: [ims service layer procedures]
+
+      - spec: "23.221"      # Architectural requirements
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "Architectural requirements for UE and network"
+          - "IMS and PS domain requirements"
+          - "Addressing and identities"
+        procedures: [ims service layer procedures]
+
+      - spec: "23.271"      # Functional stage 2 description of Location Services (LCS)
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "Location services (LCS) for GERAN, UTRAN, E-UTRAN"
+          - "MT-LR, MO-LR, NI-LR"
+          - "GMLC, E-SMLC"
+        procedures: [Location procedures]
+
+      - spec: "23.272"      # Circuit Switched (CS) fallback in Evolved Packet System (EPS); Stage 2
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "CS fallback (CSFB)"
+          - "Combined EPS/IMSI attach and TAU"
+          - "SMS over SGs"
+        procedures: [registration, mobility]
+
+      - spec: "23.273"      # 5G System (5GS) Location Services (LCS); Stage 2
+        version: "18.12.0"
+        wg: SA2
+        covers:
+          - "5GS location services"
+          - "LMF, GMLC"
+          - "5GC-MT-LR, MO-LR, NI-LR, deferred location"
+        procedures: [Location procedures]
+
+      - spec: "23.292"      # IP Multimedia Subsystem (IMS) centralized services; Stage 2
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "IMS centralized services (ICS)"
+          - "Service continuity of CS-accessed IMS services"
+        procedures: [ims service layer procedures]
+
+      - spec: "23.316"      # Wireless and wireline convergence access support for the 5G System (5GS)
+        version: "18.7.0"
+        wg: SA2
+        covers:
+          - "Wireless and wireline convergence"
+          - "5G-RG, FN-RG, W-AGF"
+          - "Registration and PDU sessions via wireline access"
+        procedures: [registration, session setup]
+
+      - spec: "23.401"      # General Packet Radio Service (GPRS) enhancements for Evolved Universal Terrestrial Radio Access Network (E-UTRAN) access
+        version: "18.8.0"
+        wg: SA2
+        covers:
+          - "Attach, Detach"
+          - "Tracking Area Update"
+          - "Service Request, S1 release, paging"
+          - "X2 and S1 based handover, inter-RAT handover"
+          - "PDN connectivity, dedicated bearer activation / modification / deactivation"
+          - "EPS bearer QoS"
+        procedures: [mobility management procedure, session management procedures]
+
+      - spec: "23.402"      # Architecture enhancements for non-3GPP accesses
+        version: "18.3.0"
+        wg: SA2
+        covers:
+          - "Attach via trusted and untrusted non-3GPP access (S2a, S2b, S2c)"
+          - "ePDG"
+          - "Handover between 3GPP and non-3GPP access"
+          - "PDN connectivity over non-3GPP access"
+        procedures: [registration, mobility, session setup]
+
+      - spec: "23.501"      # System architecture for the 5G System (5GS)
+        version: "18.12.0"
+        wg: SA2
+        covers:
+          - "5GS architecture and network functions"
+          - "Registration, connection and mobility management"
+          - "Session management, QoS model, user plane management"
+          - "Policy control, charging, network slicing"
+        procedures:
+          - layer: access and authentication
+            clauses: ["5.2", "5.10"]           # network access control; security aspects
+          - layer: registration
+            clauses: ["5.3.2", "5.3.3"]        # registration management; connection management
+          - layer: mobility
+            clauses: ["5.3.4"]                 # UE mobility
+          - layer: session setup
+            clauses: ["5.6"]                   # session management
+          - layer: session policy
+            clauses: ["5.14"]                  # policy control
+          - layer: GTPU tunnel setup
+            clauses: ["5.8"]                   # user plane management
+          - layer: QoS
+            clauses: ["5.7"]                   # QoS model
+          - layer: policy enforcement
+            clauses: ["5.8.2", "5.14"]         # UPF functional description; policy control
+          - layer: ims service layer procedures
+            clauses: ["5.16.3", "5.16.4"]      # IMS support; emergency services
+          - layer: operations and management layer procedures
+            clauses: ["5.25"]                  # support of OAM features
+          - layer: charging procedures
+            clauses: ["5.12"]                  # charging
+          - layer: legal intercept procedures
+            clauses: ["5.2.7"]                 # lawful interception
+
+      - spec: "23.502"      # Procedures for the 5G System (5GS)
+        version: "18.14.0"
+        wg: SA2
+        covers:
+          - "Registration, deregistration, service request, UE configuration update"
+          - "PDU session establishment, modification, release"
+          - "Handover, N2 procedures, interworking with EPC"
+          - "Policy framework procedures, network exposure, NF service framework"
+        procedures:
+          - layer: access and authentication
+            clauses: ["4.6", "4.7", "4.2.9"]   # security; ME identity check; NSSAA
+          - layer: registration
+            clauses: ["4.2.2", "4.12.2"]       # registration management; via untrusted non-3GPP
+          - layer: mobility
+            clauses: ["4.2.3", "4.8", "4.9"]   # service request; RAN-CN interactions; handover
+          - layer: session setup
+            clauses: ["4.3.2", "4.3.3", "4.3.4"]  # PDU session establishment, modification, release
+          - layer: session policy
+            clauses: ["4.16.4", "4.16.5", "4.16.6"]  # SM policy association
+          - layer: GTPU tunnel setup
+            clauses: ["4.4.1", "4.3.2"]        # N4 session management; tunnel info in establishment
+          - layer: QoS
+            clauses: ["4.3.3", "4.14.1"]       # PDU session (QoS flow) modification; QoS flow mobility
+          - layer: policy enforcement
+            clauses: ["4.4.2", "4.16.5"]       # N4 reporting; SM policy association modification
+          - layer: ims service layer procedures
+            clauses: ["4.13.6", "4.13.4"]      # IMS voice; emergency services
+          - layer: charging procedures
+            clauses: ["4.4.4", "4.16.8"]       # SMF pause of charging; PCF-CHF interaction
+
+      - spec: "23.503"      # Policy and charging control framework for the 5G System (5GS); Stage 2
+        version: "18.12.0"
+        wg: SA2
+        covers:
+          - "5G policy framework (PCF)"
+          - "AM, SM and UE policy control"
+          - "URSP"
+          - "PCC rules, QoS control, usage monitoring"
+          - "Spending limits, policy for charging"
+        procedures: [session policy, policy enforcement, QoS, charging procedures]
+
+      - spec: "23.527"      # 5G System; Restoration procedures
+        version: "18.6.0"
+        wg: CT4
+        covers:
+          - "5GC restoration procedures"
+          - "AMF, SMF, UPF, UDM, PCF, NRF failure and restart handling"
+        procedures: [mobility management procedure, session management procedures]
+
+      - spec: "23.548"      # 5G System Enhancements for Edge Computing; Stage 2
+        version: "18.10.0"
+        wg: SA2
+        covers:
+          - "Edge computing"
+          - "EAS discovery, EASDF"
+          - "UL CL / branching point insertion"
+          - "Edge relocation"
+        procedures: [session setup, policy enforcement]
+
+  - number: "24"            # Stage 3: UE-network signalling (NAS, IMS SIP)
+    specs:
+      - spec: "24.229"      # IP multimedia call control protocol based on Session Initiation Protocol (SIP) and Session Description Protocol (SDP); Stage 3
+        version: "18.11.0"
+        wg: CT1
+        covers:
+          - "IMS registration"
+          - "SIP session setup (INVITE / SDP offer-answer)"
+          - "P-CSCF, S-CSCF, I-CSCF procedures"
+          - "IMS emergency sessions"
+        procedures: [ims service layer procedures]
+
+      - spec: "24.292"      # IP Multimedia (IM) Core Network (CN) subsystem Centralized Services (ICS); Stage 3
+        version: "18.0.0"
+        wg: CT1
+        covers:
+          - "ICS stage 3: SIP and SDP for IMS centralized services"
+        procedures: [ims service layer procedures]
+
+      - spec: "24.301"      # Non-Access-Stratum (NAS) protocol for Evolved Packet System (EPS); Stage 3
+        version: "18.9.0"
+        wg: CT1
+        covers:
+          - "EMM: attach, detach, tracking area update, service request, paging"
+          - "EMM: authentication, security mode control, identification"
+          - "ESM: PDN connectivity, bearer resource allocation / modification, dedicated bearer context activation"
+        procedures: [access and authentication, registration, mobility, session setup, QoS]
+
+      - spec: "24.302"      # Access to the 3GPP Evolved Packet Core (EPC) via non-3GPP access networks; Stage 3
+        version: "18.7.0"
+        wg: CT1
+        covers:
+          - "Access to EPC via trusted and untrusted non-3GPP access"
+          - "ePDG selection, IKEv2 tunnel establishment"
+          - "Mobility between 3GPP and non-3GPP access"
+        procedures: [access and authentication, registration, mobility]
+
+      - spec: "24.501"      # Non-Access-Stratum (NAS) protocol for 5G System (5GS); Stage 3
+        version: "18.14.0"
+        wg: CT1
+        covers:
+          - "5GMM: registration, de-registration, service request, paging, notification"
+          - "5GMM: authentication, security mode control, identification"
+          - "5GSM: PDU session establishment, modification, release"
+          - "QoS rules"
+        procedures:
+          - layer: access and authentication
+            clauses: ["5.4.1", "5.4.2", "5.4.3", "4.4"]  # authentication; security mode; identification; NAS security
+          - layer: registration
+            clauses: ["5.5"]                   # registration and de-registration
+          - layer: mobility
+            clauses: ["5.6", "5.3.4"]          # service request, paging, notification; registration areas
+          - layer: session setup
+            clauses: ["6.4", "6.3", "6.2.3"]   # UE- and network-requested 5GSM procedures
+          - layer: QoS
+            clauses: ["6.2.5"]                 # quality of service
+
+      - spec: "24.502"      # Access to the 3GPP 5G Core Network (5GCN) via non-3GPP access networks
+        version: "18.8.0"
+        wg: CT1
+        covers:
+          - "Access to 5GCN via non-3GPP access"
+          - "N3IWF and TNGF selection, IKEv2 / EAP-5G"
+          - "NWu signalling and user plane IPsec SAs"
+        procedures: [access and authentication, registration, session setup]
+
+  - number: "26"            # Codecs and media handling
+    specs:
+      - spec: "26.114"      # IP Multimedia Subsystem (IMS); Multimedia telephony; Media handling and interaction
+        version: "18.13.0"
+        wg: SA4
+        covers:
+          - "MMTEL voice and video media (codecs, RTP/RTCP)"
+          - "Jitter buffer, packetization and end-to-end delay"
+          - "Coverage and robustness (codec mode adaptation, ANBR)"
+        procedures: [ims service layer procedures]
+
+  - number: "28"            # Management and orchestration (5G)
+    specs:
+      - spec: "28.541"      # Management and orchestration; 5G Network Resource Model (NRM); Stage 2 and stage 3
+        version: "18.15.0"
+        wg: SA5
+        covers:
+          - "5G network resource model (NRM)"
+        procedures: [operations and management layer procedures]
+
+      - spec: "28.550"      # Management and orchestration; Performance assurance
+        version: "18.6.0"
+        wg: SA5
+        covers:
+          - "Performance assurance (PM job control, reporting)"
+        procedures: [operations and management layer procedures]
+
+      - spec: "28.552"      # Management and orchestration; 5G performance measurements
+        version: "18.12.0"
+        wg: SA5
+        covers:
+          - "5G performance measurements"
+        procedures: [operations and management layer procedures]
+
+      - spec: "28.554"      # Management and orchestration; 5G end to end Key Performance Indicators (KPI)
+        version: "18.9.0"
+        wg: SA5
+        covers:
+          - "5G end-to-end KPIs"
+        procedures: [operations and management layer procedures]
+
+  - number: "29"            # Stage 3: core network protocols and service-based interfaces
+    specs:
+      - spec: "29.212"      # Policy and Charging Control (PCC); Reference points
+        version: "18.2.0"
+        wg: CT3
+        covers:
+          - "Gx, Gxx, Sd reference points (Diameter)"
+          - "PCC rule provisioning, event triggers"
+        procedures: [session policy, policy enforcement, QoS]
+
+      - spec: "29.213"      # Policy and charging control signalling flows and Quality of Service (QoS) parameter mapping
+        version: "18.0.0"
+        wg: CT3
+        covers:
+          - "EPS PCC signalling flows"
+          - "QoS parameter mapping"
+        procedures: [session policy, QoS]
+
+      - spec: "29.214"      # Policy and charging control over Rx reference point
+        version: "18.4.0"
+        wg: CT3
+        covers:
+          - "Rx reference point (AF / P-CSCF to PCRF)"
+          - "Media component QoS authorization"
+        procedures: [session policy, ims service layer procedures]
+
+      - spec: "29.244"      # Interface between the Control Plane and the User Plane nodes
+        version: "18.10.0"
+        wg: CT4
+        covers:
+          - "PFCP (N4 / Sx): association and session establishment / modification"
+          - "PDR, FAR, QER, URR, BAR"
+          - "Usage reporting"
+        procedures: [GTPU tunnel setup, policy enforcement, QoS, charging procedures]
+
+      - spec: "29.273"      # Evolved Packet System (EPS); 3GPP EPS AAA interfaces
+        version: "18.6.0"
+        wg: CT4
+        covers:
+          - "EPS AAA interfaces SWa, STa, SWd, SWm, SWx, S6b"
+          - "Non-3GPP access authentication and authorization"
+        procedures: [access and authentication, registration]
+
+      - spec: "29.274"      # 3GPP Evolved Packet System (EPS); Evolved General Packet Radio Service (GPRS) Tunnelling Protocol for Control plane (GTPv2-C); Stage 3
+        version: "18.8.0"
+        wg: CT4
+        covers:
+          - "GTPv2-C: Create / Modify / Delete Session and Bearer"
+          - "Handover and relocation messages"
+          - "F-TEID allocation, bearer QoS"
+        procedures: [session setup, mobility, GTPU tunnel setup, QoS]
+
+      - spec: "29.281"      # General Packet Radio System (GPRS) Tunnelling Protocol User Plane (GTPv1-U)
+        version: "18.4.0"
+        wg: CT4
+        covers:
+          - "GTP-U: tunnels, extension headers, echo, error indication, end marker"
+        procedures: [GTPU tunnel setup]
+
+      - spec: "29.500"      # 5G System; Technical Realization of Service Based Architecture; Stage 3
+        version: "18.10.0"
+        wg: CT4
+        covers:
+          - "Service based architecture technical realization"
+          - "HTTP/2 usage, headers, error handling, overload control"
+        procedures: [5G core network service interfaces]
+
+      - spec: "29.501"      # 5G System; Principles and Guidelines for Services Definition; Stage 3
+        version: "18.7.0"
+        wg: CT4
+        covers:
+          - "Principles and guidelines for SBI service definitions (OpenAPI conventions)"
+        procedures: [5G core network service interfaces]
+
+      - spec: "29.502"      # 5G System; Session Management Services; Stage 3
+        version: "18.12.0"
+        wg: CT4
+        covers:
+          - "Nsmf_PDUSession: Create / Update / Release SM context"
+          - "Create / Update / Release PDU session (home-routed, I-SMF)"
+        procedures:
+          - layer: session setup
+            clauses: ["5.2", "6.1"]            # Nsmf_PDUSession service operations and API
+
+      - spec: "29.503"      # 5G System; Unified Data Management Services; Stage 3
+        version: "18.13.0"
+        wg: CT4
+        covers:
+          - "Nudm_SubscriberDataManagement"
+          - "Nudm_UEContextManagement"
+          - "Nudm_UEAuthentication"
+          - "Nudm_EventExposure, Nudm_ParameterProvision"
+        procedures: [access and authentication, registration, session setup]
+
+      - spec: "29.504"      # 5G System; Unified Data Repository Services; Stage 3
+        version: "18.13.0"
+        wg: CT4
+        covers:
+          - "Nudr_DataRepository: subscription, policy, application and exposure data"
+        procedures: [5G core network service interfaces]
+
+      - spec: "29.507"      # 5G System; Access and Mobility Policy Control Service; Stage 3
+        version: "18.8.0"
+        wg: CT3
+        covers:
+          - "Npcf_AMPolicyControl"
+          - "AM policy association during registration and mobility"
+          - "Service area restrictions, RFSP"
+        procedures: [registration, mobility]
+
+      - spec: "29.508"      # 5G System; Session Management Event Exposure Service; Stage 3
+        version: "18.11.0"
+        wg: CT3
+        covers:
+          - "Nsmf_EventExposure: SMF event subscriptions and notifications"
+        procedures: ["control path > event exposure"]
+
+      - spec: "29.509"      # 5G System; Authentication Server Services; Stage 3
+        version: "18.6.0"
+        wg: CT4
+        covers:
+          - "Nausf_UEAuthentication (5G AKA, EAP-AKA')"
+          - "Nausf_SoRProtection, Nausf_UPUProtection"
+        procedures: [access and authentication]
+
+      - spec: "29.510"      # 5G System; Network function repository services; Stage 3
+        version: "18.11.0"
+        wg: CT4
+        covers:
+          - "Nnrf_NFManagement (NF registration)"
+          - "Nnrf_NFDiscovery"
+          - "Nnrf_AccessToken (OAuth2)"
+        procedures: [5G core network service interfaces]
+
+      - spec: "29.511"      # 5G System; Equipment Identity Register Services; Stage 3
+        version: "18.3.0"
+        wg: CT4
+        covers:
+          - "N5g-eir_EquipmentIdentityCheck"
+        procedures: [access and authentication]
+
+      - spec: "29.512"      # 5G System; Session Management Policy Control Service; Stage 3
+        version: "18.13.0"
+        wg: CT3
+        covers:
+          - "Npcf_SMPolicyControl"
+          - "SM policy association"
+          - "PCC rules, QoS data, usage monitoring"
+        procedures: [session policy, policy enforcement, QoS]
+
+      - spec: "29.513"      # 5G System; Policy and Charging Control signalling flows and QoS parameter mapping; Stage 3
+        version: "18.9.0"
+        wg: CT3
+        covers:
+          - "5G PCC signalling flows"
+          - "QoS parameter mapping"
+        procedures: [session policy, QoS, policy enforcement]
+
+      - spec: "29.514"      # 5G System; Policy Authorization Service; Stage 3
+        version: "18.13.0"
+        wg: CT3
+        covers:
+          - "Npcf_PolicyAuthorization (N5)"
+          - "AF session with required QoS, IMS media"
+        procedures: [session policy, ims service layer procedures]
+
+      - spec: "29.517"      # 5G System; Application Function Event Exposure Service; Stage 3
+        version: "18.11.0"
+        wg: CT3
+        covers:
+          - "Naf_EventExposure: AF event exposure to NWDAF"
+        procedures: ["mobility management procedure > event exposure"]
+
+      - spec: "29.518"      # 5G System; Access and Mobility Management Services; Stage 3
+        version: "18.15.0"
+        wg: CT4
+        covers:
+          - "Namf_Communication (UE context transfer, N1N2MessageTransfer)"
+          - "Namf_EventExposure, Namf_MT, Namf_Location"
+          - "N2 handover"
+        procedures: [registration, mobility, session setup]
+
+      - spec: "29.520"      # 5G System; Network Data Analytics Services; Stage 3
+        version: "18.15.0"
+        wg: CT3
+        covers:
+          - "Nnwdaf_AnalyticsInfo, Nnwdaf_EventsSubscription: network data analytics"
+        procedures: [5G core network service interfaces]
+
+      - spec: "29.522"      # 5G System; Network Exposure Function Northbound APIs; Stage 3
+        version: "18.13.0"
+        wg: CT3
+        covers:
+          - "NEF northbound APIs (T8): AF traffic influence, QoS, monitoring, exposure"
+        procedures: [5G core network service interfaces]
+
+  - number: "32"            # Telecom management: charging and performance management
+    specs:
+      - spec: "32.240"      # Telecommunication management; Charging management; Charging architecture and principles
+        version: "18.9.0"
+        wg: SA5
+        covers:
+          - "Charging architecture and principles"
+          - "Converged charging, CHF, CTF, CDF"
+        procedures: [charging procedures]
+
+      - spec: "32.291"      # Telecommunication management; Charging management; 5G system, charging service; Stage 3
+        version: "18.13.0"
+        wg: SA5
+        covers:
+          - "Nchf_ConvergedCharging, Nchf_OfflineOnlyCharging (5G charging service)"
+        procedures: [charging procedures]
+
+      - spec: "32.298"      # Telecommunication management; Charging management; Charging Data Record (CDR) parameter description
+        version: "18.10.0"
+        wg: SA5
+        covers:
+          - "CDR parameter description (ASN.1)"
+        procedures: [charging procedures]
+
+      - spec: "32.299"      # Telecommunication management; Charging management; Diameter charging applications
+        version: "18.0.0"
+        wg: SA5
+        covers:
+          - "Diameter charging applications (Rf offline, Ro online)"
+        procedures: [charging procedures]
+
+      - spec: "32.401"      # Telecommunication management;Performance Management (PM);Concept and requirements
+        version: "18.0.0"
+        wg: SA5
+        covers:
+          - "Performance management concept and requirements"
+        procedures: [operations and management layer procedures]
+
+      - spec: "32.404"      # Telecommunication management; Performance Management (PM); Performance measurements; Definitions and template
+        version: "18.3.0"
+        wg: SA5
+        covers:
+          - "Performance measurement definitions and template"
+        procedures: [operations and management layer procedures]
+
+      - spec: "32.432"      # Telecommunication management; Performance measurement: File format definition
+        version: "18.0.0"
+        wg: SA5
+        covers:
+          - "Performance measurement file format"
+        procedures: [operations and management layer procedures]
+
+      - spec: "32.436"      # Telecommunication management; Performance measurement: Abstract Syntax Notation 1 (ASN.1) file format definition
+        version: "18.0.0"
+        wg: SA5
+        covers:
+          - "Performance measurement ASN.1 file format"
+        procedures: [operations and management layer procedures]
+
+  - number: "33"            # Security
+    specs:
+      - spec: "33.401"      # 3GPP System Architecture Evolution (SAE); Security architecture
+        version: "18.3.0"
+        wg: SA3
+        covers:
+          - "EPS security architecture"
+          - "EPS AKA, NAS and AS security mode, key handling in mobility"
+        procedures: [access and authentication]
+
+      - spec: "33.402"      # 3GPP System Architecture Evolution (SAE); Security aspects of non-3GPP accesses
+        version: "18.1.0"
+        wg: SA3
+        covers:
+          - "Security for non-3GPP access to EPC"
+          - "EAP-AKA / EAP-AKA', IKEv2 with ePDG"
+        procedures: [access and authentication]
+
+      - spec: "33.501"      # Security architecture and procedures for 5G System
+        version: "18.12.0"
+        wg: SA3
+        covers:
+          - "5G security architecture"
+          - "Primary authentication (5G AKA, EAP-AKA')"
+          - "NAS and AS security, key hierarchy, SUCI"
+          - "Security in handover and mobility"
+        procedures: [access and authentication]
+
+  - number: "36"            # E-UTRA (LTE) radio and E-UTRAN
+    specs:
+      - spec: "36.211"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Physical channels and modulation
+        version: "18.0.2"
+        wg: RAN1
+        covers:
+          - "LTE physical channels and modulation"
+          - "Frame structure, reference signals, PRACH"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "36.212"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Multiplexing and channel coding
+        version: "18.1.0"
+        wg: RAN1
+        covers:
+          - "LTE multiplexing and channel coding"
+          - "DCI formats, UCI"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "36.213"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Physical layer procedures
+        version: "18.4.0"
+        wg: RAN1
+        covers:
+          - "LTE physical layer procedures: random access, power control, HARQ, CSI"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "36.214"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Physical layer; Measurements
+        version: "18.1.0"
+        wg: RAN1
+        covers:
+          - "LTE physical layer measurements (RSRP, RSRQ, ...)"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "36.300"      # Evolved Universal Terrestrial Radio Access (E-UTRA) and Evolved Universal Terrestrial Radio Access Network (E-UTRAN); Overall description; Stage 2
+        version: "18.8.0"
+        wg: RAN2
+        covers:
+          - "E-UTRA / E-UTRAN overall description"
+          - "Radio protocol architecture, mobility, DRX, QoS"
+        procedures: [access stratum procedure (radio access procedure), mobility]
+
+      - spec: "36.304"      # Evolved Universal Terrestrial Radio Access (E-UTRA); User Equipment (UE) procedures in idle mode
+        version: "18.5.0"
+        wg: RAN2
+        covers:
+          - "LTE idle mode: PLMN selection, cell selection and reselection, paging"
+        procedures: [RRC procedures, mobility]
+
+      - spec: "36.306"      # Evolved Universal Terrestrial Radio Access (E-UTRA); User Equipment (UE) radio access capabilities
+        version: "18.8.0"
+        wg: RAN2
+        covers:
+          - "LTE UE radio access capabilities and categories"
+        procedures: [RRC procedures]
+
+      - spec: "36.314"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Layer 2 - Measurements
+        version: "18.0.0"
+        wg: RAN2
+        covers:
+          - "LTE layer 2 measurements"
+        procedures: [RAN layer 2 procedures, operations and management layer procedures]
+
+      - spec: "36.321"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Medium Access Control (MAC) protocol specification
+        version: "18.5.0"
+        wg: RAN2
+        covers:
+          - "LTE MAC: random access, scheduling, HARQ, DRX, BSR"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "36.322"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Radio Link Control (RLC) protocol specification
+        version: "18.0.0"
+        wg: RAN2
+        covers:
+          - "LTE RLC: TM, UM, AM"
+        procedures: [RAN layer 2 procedures]
+
+      - spec: "36.323"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Packet Data Convergence Protocol (PDCP) specification
+        version: "18.0.0"
+        wg: RAN2
+        covers:
+          - "LTE PDCP: header compression, ciphering, integrity, reordering"
+        procedures: [RAN layer 2 procedures]
+
+      - spec: "36.331"      # Evolved Universal Terrestrial Radio Access (E-UTRA); Radio Resource Control (RRC); Protocol specification
+        version: "18.11.0"
+        wg: RAN2
+        covers:
+          - "LTE RRC: connection establishment, reconfiguration, security activation"
+          - "Measurement configuration, handover, system information"
+        procedures: [RRC procedures, mobility]
+
+      - spec: "36.401"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); Architecture description
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "E-UTRAN architecture description"
+        procedures: []   # RAN to core interface procedure comes from procedure_rules
+
+      - spec: "36.412"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); S1 signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "S1 signalling transport (SCTP)"
+        procedures: []   # RAN to core interface procedure comes from procedure_rules
+
+      - spec: "36.413"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); S1 Application Protocol (S1AP)
+        version: "18.4.0"
+        wg: RAN3
+        covers:
+          - "S1AP: initial UE message, initial context setup"
+          - "E-RAB setup / modify / release"
+          - "S1 handover, paging"
+        procedures: [registration, mobility, session setup, GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "36.414"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); S1 data transport
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "S1 data transport (GTP-U over UDP/IP)"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "36.422"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); X2 signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "X2 signalling transport (SCTP)"
+        procedures: []   # RAN to core interface procedure comes from procedure_rules
+
+      - spec: "36.423"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); X2 Application Protocol (X2AP)
+        version: "18.4.0"
+        wg: RAN3
+        covers:
+          - "X2AP: X2 handover, load management, dual connectivity"
+        procedures: [mobility]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "36.424"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); X2 data transport
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "X2 data transport (GTP-U)"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "36.425"      # Evolved Universal Terrestrial Radio Access Network (E-UTRAN); X2 interface user plane protocol
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "X2 user plane protocol: data forwarding, flow control for dual connectivity"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "36.455"      # Evolved Universal Terrestrial Radio Access (E-UTRA); LTE Positioning Protocol A (LPPa)
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "LPPa: positioning between eNB and E-SMLC"
+        procedures: [Location procedures]   # + RAN to core interface procedure (procedure_rules)
+
+  - number: "37"            # Multiple radio access technologies (E-UTRA and NR)
+    specs:
+      - spec: "37.324"      # Evolved Universal Terrestrial Radio Access (E-UTRA) and NR; Service Data Adaptation Protocol (SDAP) specification
+        version: "18.0.0"
+        wg: RAN2
+        covers:
+          - "SDAP: QoS flow to DRB mapping, reflective QoS"
+        procedures: [RAN layer 2 procedures, QoS]
+
+      - spec: "37.340"      # Evolved Universal Terrestrial Radio Access (E-UTRA) and NR; Multi-connectivity; Overall Description; Stage-2
+        version: "18.7.0"
+        wg: RAN2
+        covers:
+          - "Multi-connectivity (EN-DC, NR-DC, MR-DC) overall description"
+          - "SN addition, modification, change, release"
+        procedures: [RRC procedures, mobility]
+
+      - spec: "37.355"      # LTE Positioning Protocol (LPP)
+        version: "18.8.0"
+        wg: RAN2
+        covers:
+          - "LPP: positioning between UE and location server"
+        procedures: [Location procedures]
+
+      - spec: "37.482"      # E1 signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "E1 signalling transport (SCTP)"
+        procedures: [CU-DU Split NGRAN Procedures]   # E1
+
+      - spec: "37.483"      # E1 Application Protocol (E1AP)
+        version: "18.6.0"
+        wg: RAN3
+        covers:
+          - "E1AP: bearer context setup / modification / release between gNB-CU-CP and gNB-CU-UP"
+        procedures: [CU-DU Split NGRAN Procedures]   # E1
+
+  - number: "38"            # NR radio and NG-RAN
+    specs:
+      - spec: "38.211"      # NR; Physical channels and modulation
+        version: "18.10.0"
+        wg: RAN1
+        covers:
+          - "NR physical channels and modulation"
+          - "Numerology, frame structure, reference signals, PRACH"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.212"      # NR; Multiplexing and channel coding
+        version: "18.8.0"
+        wg: RAN1
+        covers:
+          - "NR multiplexing and channel coding"
+          - "DCI formats, UCI"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.213"      # NR; Physical layer procedures for control
+        version: "18.9.0"
+        wg: RAN1
+        covers:
+          - "NR physical layer procedures for control: synchronization, random access, power control, PDCCH monitoring"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.214"      # NR; Physical layer procedures for data
+        version: "18.11.0"
+        wg: RAN1
+        covers:
+          - "NR physical layer procedures for data: PDSCH / PUSCH scheduling, CSI"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.215"      # NR; Physical layer measurements
+        version: "18.5.0"
+        wg: RAN1
+        covers:
+          - "NR physical layer measurements (SS-RSRP, SS-RSRQ, ...)"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.300"      # NR; NR and NG-RAN Overall description; Stage-2
+        version: "18.11.0"
+        wg: RAN2
+        covers:
+          - "NR / NG-RAN overall description"
+          - "Radio protocol architecture, mobility, RRC states, QoS"
+        procedures: [access stratum procedure (radio access procedure), mobility, QoS]
+
+      - spec: "38.304"      # NR; User Equipment (UE) procedures in Idle mode and in RRC Inactive state
+        version: "18.6.0"
+        wg: RAN2
+        covers:
+          - "NR idle and inactive mode: cell selection and reselection, paging, RNA"
+        procedures: [RRC procedures, mobility]
+
+      - spec: "38.306"      # NR; User Equipment (UE) radio access capabilities
+        version: "18.11.0"
+        wg: RAN2
+        covers:
+          - "NR UE radio access capabilities and feature sets"
+        procedures: [RRC procedures]
+
+      - spec: "38.314"      # NR; Layer 2 measurements
+        version: "18.0.0"
+        wg: RAN2
+        covers:
+          - "NR layer 2 measurements"
+        procedures: [RAN layer 2 procedures, operations and management layer procedures]
+
+      - spec: "38.321"      # NR; Medium Access Control (MAC) protocol specification
+        version: "18.10.0"
+        wg: RAN2
+        covers:
+          - "NR MAC: random access, scheduling, HARQ, DRX, BSR, beam failure recovery"
+        procedures: [physical layer access setup and MAC setup procedures]
+
+      - spec: "38.322"      # NR; Radio Link Control (RLC) protocol specification
+        version: "18.2.0"
+        wg: RAN2
+        covers:
+          - "NR RLC: TM, UM, AM"
+        procedures: [RAN layer 2 procedures]
+
+      - spec: "38.323"      # NR; Packet Data Convergence Protocol (PDCP) specification
+        version: "18.5.0"
+        wg: RAN2
+        covers:
+          - "NR PDCP: ROHC, ciphering, integrity, reordering, duplication"
+        procedures: [RAN layer 2 procedures]
+
+      - spec: "38.331"      # NR; Radio Resource Control (RRC); Protocol specification
+        version: "18.11.0"
+        wg: RAN2
+        covers:
+          - "NR RRC: connection setup, resume, reconfiguration, security activation"
+          - "Measurements, handover, system information"
+        procedures: [RRC procedures, mobility]
+
+      - spec: "38.401"      # NG-RAN; Architecture description
+        version: "18.7.0"
+        wg: RAN3
+        covers:
+          - "NG-RAN architecture description (gNB-CU / gNB-DU split)"
+        procedures: [CU-DU Split NGRAN Procedures]   # + RAN to core interface procedure (procedure_rules); describes the gNB-CU / gNB-DU split
+
+      - spec: "38.412"      # NG-RAN; NG signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "NG signalling transport (SCTP)"
+        procedures: []   # RAN to core interface procedure comes from procedure_rules
+
+      - spec: "38.413"      # NG-RAN; NG Application Protocol (NGAP)
+        version: "18.11.0"
+        wg: RAN3
+        covers:
+          - "NGAP: initial UE message, initial context setup"
+          - "PDU session resource setup / modify / release"
+          - "NG handover, paging"
+        procedures: [registration, mobility, session setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.414"      # NG-RAN; NG data transport
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "NG data transport (GTP-U over UDP/IP)"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.415"      # NG-RAN; PDU session user plane protocol
+        version: "18.2.0"
+        wg: RAN3
+        covers:
+          - "PDU session user plane protocol (GTP-U extension header, QFI, RQI)"
+        procedures: [GTPU tunnel setup, QoS]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.422"      # NG-RAN; Xn signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "Xn signalling transport (SCTP)"
+        procedures: []   # RAN to core interface procedure comes from procedure_rules
+
+      - spec: "38.423"      # NG-RAN; Xn Application Protocol (XnAP)
+        version: "18.9.0"
+        wg: RAN3
+        covers:
+          - "XnAP: Xn handover, RAN paging, dual connectivity"
+        procedures: [mobility]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.424"      # NG-RAN; Xn data transport
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "Xn data transport (GTP-U)"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.425"      # NG-RAN; NR user plane protocol
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "NR user plane protocol: data forwarding, flow control (Xn-U, X2-U, F1-U)"
+        procedures: [GTPU tunnel setup]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.455"      # NG-RAN; NR Positioning Protocol A (NRPPa)
+        version: "18.9.0"
+        wg: RAN3
+        covers:
+          - "NRPPa: positioning between NG-RAN and LMF"
+        procedures: [Location procedures]   # + RAN to core interface procedure (procedure_rules)
+
+      - spec: "38.472"      # NG-RAN; F1 signalling transport
+        version: "18.1.0"
+        wg: RAN3
+        covers:
+          - "F1 signalling transport (SCTP)"
+        procedures: [CU-DU Split NGRAN Procedures]   # F1: excluded from the RAN to core rule
+
+      - spec: "38.473"      # NG-RAN; F1 Application Protocol (F1AP)
+        version: "18.11.0"
+        wg: RAN3
+        covers:
+          - "F1AP: UE context setup / modification, RRC message transfer"
+          - "gNB-DU / gNB-CU configuration"
+        procedures: [CU-DU Split NGRAN Procedures]   # F1: excluded from the RAN to core rule
+
+      - spec: "38.474"      # NG-RAN; F1 data transport
+        version: "18.0.0"
+        wg: RAN3
+        covers:
+          - "F1 data transport (GTP-U)"
+        procedures: [CU-DU Split NGRAN Procedures]   # F1: excluded from the RAN to core rule
+
+# 3GPP meeting documents (TDocs) and meeting reports to index, per working group or plenary.
+#
+# Server layout: <base_url>/<tsg_ran|tsg_sa|tsg_ct>/<WGn_... | TSG_RAN|TSG_SA|TSG_CT>/<meeting folder>/
+#   Docs/TDoc_List_Meeting_<group>#<n>.xlsx  every TDoc with its agenda item, work items and status
+#   Docs/<TDoc>.zip                         the documents
+#   Report/...Report..._v<n>.zip            the meeting report (decisions per agenda item)
+# For each meeting the crawler reads the TDoc list, fetches the TDocs whose status is in "statuses" and
+# that match a work item OR an agenda item, and indexes the report sections for them.
+#
+# Meetings: every regular, electronic and bis meeting in the requested ranges that has a TDoc list
+# (checked on the server 2026-11-21). Ad hoc meetings are not included. Where two folders share a
+# meeting number, the folder name is given instead. Folders without a TDoc list (cancelled or
+# not held) are listed in a comment under each selection.
+# Work items: the 5G NR, 5G core, 5G service based interface and 5G security work items of Rel-15 to
+# Rel-18, taken from TR 21.915 (Rel-15), 21.916 (Rel-16), 21.917 (Rel-17) and 21.918 (Rel-18), by code.
+# Also included: the generic technical enhancement codes TEI15-TEI18 (set TEI), used by many 5G
+# maintenance CRs. Discussion papers cited by a selected CR are fetched too (discussion_papers).
+# Not included: study items (FS_...), EPC/IMS/application enabler and
+# media items, and SA5 management items whose names do not mention 5G. Work items of Rel-19 and later
+# are not in these TRs, so recent meetings select few TDocs (add codes by hand, as for 5GSAT* below).
+meetings:
+  base_url: https://www.3gpp.org/ftp/
+  statuses: [approved, agreed, endorsed]   # default TDoc statuses to fetch; add "noted" for discussion papers
+  max_tdocs: 300                           # safety cap per meeting
+  discussion_papers: true                  # also fetch discussion papers cited by a selected CR (any status)
+
+  work_item_sets:
+    TEI:     # generic technical enhancements and improvements, Rel-15 to Rel-18 (not only 5G)
+      - "TEI15"
+      - "TEI16"
+      - "TEI17"
+      - "TEI18"
+    5G_NR:   # 5G NR (NR radio, NG-RAN, NR band and RF work items): 660 codes
+      - "4Rx_low_NR_band_handheld_3Tx_NR_CA_ENDC" # Rel-18: 4Rx handheld UE for low NR bands (<1GHz) and/or 3Tx for NR inter-band UL Carrier Aggregation
+      - "4Rx_low_NR_band_handheld_3Tx_NR_CA_ENDC-Core" # Rel-18: Core part: 4Rx handheld UE for low NR bands (<1GHz) and/or 3Tx for NR inter-band UL Carrier 
+      - "4Rx_NR_bands_R18"                       # Rel-18: Rel-18 4Rx for NR bands for FWA (Fixed Wireless Access) UEs (<2.6GHz) and handheld UEs (1GHz
+      - "4Rx_NR_bands_R18-Core"                  # Rel-18: Core part: Rel-18 4Rx for NR bands for FWA (Fixed Wireless Access) UEs (<2.6GHz) and handhel
+      - "4Rx_NR_bands_R18-Perf"                  # Rel-18: Perf. part: Rel-18 4Rx for NR bands for FWA (Fixed Wireless Access) UEs (<2.6GHz) and handhe
+      - "5G_V2X_NRSL"                            # Rel-16: 5G V2X with NR sidelink
+      - "5G_V2X_NRSL-Core"                       # Rel-16: Core part: 5G V2X with NR sidelink
+      - "5G_V2X_NRSL-Perf"                       # Rel-16: Perf. part: 5G V2X with NR sidelink
+      - "5GS_NR_LTE-UEConTest"                   # Rel-15: UE Conformance Test Aspects - 5G system with NR and LTE
+      - "5WWC-NG_interface"                      # Rel-16: NG interface usage for WWC
+      - "5WWC-NG_interface-Core"                 # Rel-16: Core part: NG interface usage for WWC
+      - "ARCH_NR_REDCAP"                         # Rel-17: Architecture Enhancement for NR Reduced Capability Devices
+      - "DC_Pcmax_3UL_CC"                        # Rel-16: Common RF requirement configured output power for EN-DC with 3 uplink CC and 2 different ban
+      - "DC_Pcmax_3UL_CC-Core"                   # Rel-16: Core part: Common RF requirement configured output power for EN-DC with 3 uplink CC and 2 di
+      - "DC_R16_1BLTE_1BNR_2DL2UL"               # Rel-16: Dual Connectivity (EN-DC) of 1 LTE band (1UL/1DL) and 1 NR band (1DL/1UL)
+      - "DC_R16_1BLTE_1BNR_2DL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of 1 LTE band (1UL/1DL) and 1 NR band (1DL/1UL)
+      - "DC_R16_1BLTE_1BNR_2DL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of 1 LTE band (1UL/1DL) and 1 NR band (1DL/1UL)
+      - "DC_R16_2BLTE_1BNR_3DL2UL"               # Rel-16: Dual Connectivity (EN-DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R16_2BLTE_1BNR_3DL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR band (1
+      - "DC_R16_2BLTE_1BNR_3DL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR band (
+      - "DC_R16_3BLTE_1BNR_4DL2UL"               # Rel-16: Dual Connectivity (EN-DC) of 3 bands LTE inter-band CA (3DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R16_3BLTE_1BNR_4DL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of 3 bands LTE inter-band CA (3DL/1UL) and 1 NR band (1
+      - "DC_R16_3BLTE_1BNR_4DL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of 3 bands LTE inter-band CA (3DL/1UL) and 1 NR band (
+      - "DC_R16_4BLTE_1BNR_5DL2UL"               # Rel-16: Dual Connectivity (EN-DC) of 4 bands LTE inter-band CA (4DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R16_4BLTE_1BNR_5DL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of 4 bands LTE inter-band CA (4DL/1UL) and 1 NR band (1
+      - "DC_R16_4BLTE_1BNR_5DL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of 4 bands LTE inter-band CA (4DL/1UL) and 1 NR band (
+      - "DC_R16_5BLTE_1BNR_6DL2UL"               # Rel-16: Dual Connectivity (EN-DC) of 5 bands LTE inter-band CA (5DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R16_5BLTE_1BNR_6DL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of 5 bands LTE inter-band CA (5DL/1UL) and 1 NR band (1
+      - "DC_R16_5BLTE_1BNR_6DL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of 5 bands LTE inter-band CA (5DL/1UL) and 1 NR band (
+      - "DC_R16_LTE_NR_3DL3UL"                   # Rel-16: Dual Connectivity (EN-DC) with 3 bands DL and 3 bands UL
+      - "DC_R16_LTE_NR_3DL3UL-Core"              # Rel-16: Core part: Dual Connectivity (EN-DC) with 3 bands DL and 3 bands UL
+      - "DC_R16_LTE_NR_3DL3UL-Perf"              # Rel-16: Perf. part: Dual Connectivity (EN-DC) with 3 bands DL and 3 bands UL
+      - "DC_R16_xBLTE_2BNR_yDL2UL"               # Rel-16: Dual Connectivity (EN-DC) of x bands (x=1, 2, 3, 4) LTE inter-band CA (xDL/1UL) and 2 bands 
+      - "DC_R16_xBLTE_2BNR_yDL2UL-Core"          # Rel-16: Core part: Dual Connectivity (EN-DC) of x bands (x=2, 3, 4) LTE inter-band CA (xDL/1UL) and 
+      - "DC_R16_xBLTE_2BNR_yDL2UL-Perf"          # Rel-16: Perf. part: Dual Connectivity (EN-DC) of x bands (x=2, 3, 4) LTE inter-band CA (xDL/1UL) and
+      - "DC_R17_1BLTE_1BNR_2DL2UL"               # Rel-17: Dual Connectivity (DC) of 1 LTE band (1DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R17_1BLTE_1BNR_2DL2UL-Core"          # Rel-17: Core part: DC_R17_1BLTE_1BNR_2DL2UL
+      - "DC_R17_1BLTE_1BNR_2DL2UL-Perf"          # Rel-17: Perf. part: DC_R17_1BLTE_1BNR_2DL2UL
+      - "DC_R17_2BLTE_1BNR_3DL2UL"               # Rel-17: Dual Connectivity (DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R17_2BLTE_1BNR_3DL2UL-Core"          # Rel-17: Core part: DC_R17_2BLTE_1BNR_3DL2UL
+      - "DC_R17_2BLTE_1BNR_3DL2UL-Perf"          # Rel-17: Perf. part: DC_R17_2BLTE_1BNR_3DL2UL
+      - "DC_R17_3BLTE_1BNR_4DL2UL"               # Rel-17: Dual Connectivity (DC) of 3 bands LTE inter-band CA (3DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R17_3BLTE_1BNR_4DL2UL-Core"          # Rel-17: Core part: DC_R17_3BLTE_1BNR_4DL2UL
+      - "DC_R17_3BLTE_1BNR_4DL2UL-Perf"          # Rel-17: Perf. part: DC_R17_3BLTE_1BNR_4DL2UL
+      - "DC_R17_4BLTE_1BNR_5DL2UL"               # Rel-17: Dual Connectivity (DC) of 4 bands LTE inter-band CA (4DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R17_4BLTE_1BNR_5DL2UL-Core"          # Rel-17: Core part: DC_R17_4BLTE_1BNR_5DL2UL
+      - "DC_R17_4BLTE_1BNR_5DL2UL-Perf"          # Rel-17: Perf. part: DC_R17_4BLTE_1BNR_5DL2UL
+      - "DC_R17_5BLTE_1BNR_6DL2UL"               # Rel-17: Rel-17 Dual Connectivity (DC) of 5 bands LTE inter-band CA (5DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R17_5BLTE_1BNR_6DL2UL-Core"          # Rel-17: Core part: DC_R17_5BLTE_1BNR_6DL2UL
+      - "DC_R17_5BLTE_1BNR_6DL2UL-Perf"          # Rel-17: Perf. part: DC_R17_5BLTE_1BNR_6DL2UL
+      - "DC_R17_xBLTE_2BNR_yDL2UL"               # Rel-17: Dual Connectivity (DC) of x bands (x=1,2,3,4) LTE inter-band CA (xDL/1UL) and 2 bands NR int
+      - "DC_R17_xBLTE_2BNR_yDL2UL-Core"          # Rel-17: Core part: DC_R17_xBLTE_2BNR_yDL2UL
+      - "DC_R17_xBLTE_2BNR_yDL2UL-Perf"          # Rel-17: Perf. part: DC_R17_xBLTE_2BNR_yDL2UL
+      - "DC_R17_xBLTE_2BNR_yDL3UL"               # Rel-17: Rel-17 Dual Connectivity (DC) of x bands (x=2, 3, 4) LTE inter-band CA (xDL/1UL) and 1 NR FR
+      - "DC_R17_xBLTE_2BNR_yDL3UL-Core"          # Rel-17: Core part: DC_R17_xBLTE_2BNR_yDL3UL
+      - "DC_R17_xBLTE_2BNR_yDL3UL-Perf"          # Rel-17: Perf. part: DC_R17_xBLTE_2BNR_yDL3UL
+      - "DC_R17_xBLTE_3BNR_yDL2UL"               # Rel-17: Dual Connectivity (DC) of x bands (x=1,2,3) LTE inter-band CA (xDL/1UL) and 3 bands NR inter
+      - "DC_R17_xBLTE_3BNR_yDL2UL-Core"          # Rel-17: Core part: DC_R17_xBLTE_3BNR_yDL2UL
+      - "DC_R17_xBLTE_3BNR_yDL2UL-Perf"          # Rel-17: Perf. part: DC_R17_xBLTE_3BNR_yDL2UL
+      - "DC_R17_xBLTE_4BNR_yDL2UL"               # Rel-17: Rel-17 Dual Connectivity (DC) of x bands (x=1,2) LTE inter-band CA (xDL1UL) and 4 bands NR i
+      - "DC_R17_xBLTE_4BNR_yDL2UL-Core"          # Rel-17: Core part: Rel-17 Dual Connectivity (DC) of x bands (x=1,2) LTE inter-band CA (xDL1UL) and 4
+      - "DC_R17_xBLTE_4BNR_yDL2UL-Perf"          # Rel-17: Perf. part: Rel-17 Dual Connectivity (DC) of x bands (x=1,2) LTE inter-band CA (xDL1UL) and 
+      - "DC_R17_xBLTE_yBNR_3DL3UL"               # Rel-17: Dual Connectivity (DC) of x bands (x=1,2) LTE inter-band CA (xDL/xUL) and y bands (y=3-x) NR
+      - "DC_R17_xBLTE_yBNR_3DL3UL-Core"          # Rel-17: Core part: DC_R17_xBLTE_yBNR_3DL3UL
+      - "DC_R17_xBLTE_yBNR_3DL3UL-Perf"          # Rel-17: Perf. part: DC_R17_xBLTE_yBNR_3DL3UL
+      - "DC_R18_1BLTE_1BNR_2DL2UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of 1 band LTE (1DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R18_1BLTE_1BNR_2DL2UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of 1 band LTE (1DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R18_1BLTE_1BNR_2DL2UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of 1 band LTE (1DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R18_2BLTE_1BNR_3DL2UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR band (1DL/1UL)
+      - "DC_R18_2BLTE_1BNR_3DL2UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR ban
+      - "DC_R18_2BLTE_1BNR_3DL2UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of 2 bands LTE inter-band CA (2DL/1UL) and 1 NR ba
+      - "DC_R18_xBLTE_1BNR_yDL2UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of x bands (x=3,4,5) LTE inter-band CA (xDL/1UL) and 1 NR band
+      - "DC_R18_xBLTE_1BNR_yDL2UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of x bands (x=3,4,5) LTE inter-band CA (xDL/1UL) an
+      - "DC_R18_xBLTE_1BNR_yDL2UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of x bands (x=3,4,5) LTE inter-band CA (xDL/1UL) a
+      - "DC_R18_xBLTE_2BNR_yDL2UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3,4) LTE inter-band CA (xDL/1UL) and 2 bands
+      - "DC_R18_xBLTE_2BNR_yDL2UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3,4) LTE inter-band CA (xDL/1UL) 
+      - "DC_R18_xBLTE_2BNR_yDL2UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3,4) LTE inter-band CA (xDL/1UL)
+      - "DC_R18_xBLTE_yBNR_zDL2UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3) LTE inter-band CA (xDL/1UL) and y bands (
+      - "DC_R18_xBLTE_yBNR_zDL2UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3) LTE inter-band CA (xDL/1UL) an
+      - "DC_R18_xBLTE_yBNR_zDL2UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of x bands (x=1,2,3) LTE inter-band CA (xDL/1UL) a
+      - "DC_R18_xBLTE_yBNR_zDL3UL"               # Rel-18: Rel-18 Dual Connectivity (DC) of x LTE bands and y NR bands with z bands DL and 3 bands UL (
+      - "DC_R18_xBLTE_yBNR_zDL3UL-Core"          # Rel-18: Core part: Rel-18 Dual Connectivity (DC) of x LTE bands and y NR bands with z bands DL and 3
+      - "DC_R18_xBLTE_yBNR_zDL3UL-Perf"          # Rel-18: Perf. part: Rel-18 Dual Connectivity (DC) of x LTE bands and y NR bands with z bands DL and 
+      - "Direct_data_fw_NR"                      # Rel-16: Direct data forwarding between NG-RAN and E-UTRAN nodes for inter-system mobility
+      - "Direct_data_fw_NR-Core"                 # Rel-16: Core part: Direct data forwarding between NG-RAN and E-UTRAN nodes for inter-system mobility
+      - "DL_intrpt_combos_TxSW_R17"              # Rel-17: Downlink interruption for NR and EN-DC band combinations to conduct dynamic Tx Switching in 
+      - "DL_intrpt_combos_TxSW_R18"              # Rel-18: Rel-18 downlink interruption for NR and EN-DC band combinations at dynamic Tx Switching in U
+      - "DL_intrpt_combos_TxSW_R18-Core"         # Rel-18: Core part: Rel-18 downlink interruption for NR and EN-DC band combinations at dynamic Tx Swi
+      - "DL_intrpt_combos_TxSW_R18-Perf"         # Rel-18: Perf. part: Rel-18 downlink interruption for NR and EN-DC band combinations at dynamic Tx Sw
+      - "DSS_LTE_B34_NR_Bn34_LTE_B39_NR_Bn39"    # Rel-17: LTE/NR spectrum sharing in Band 34/n34 and Band 39/n39
+      - "DSS_LTE_B34_NR_Bn34_LTE_B39_NR_Bn39-Core" # Rel-17: Core part: LTE/NR spectrum sharing in Band 34/n34 and Band 39/n39
+      - "DSS_LTE_B38_NR_Bn38"                    # Rel-17: LTE/NR spectrum sharing in Band 38/n38
+      - "DSS_LTE_B38_NR_Bn38-Core"               # Rel-17: Core part: DSS_LTE_B38_NR_Bn38
+      - "DSS_LTE_B40_NR_Bn40"                    # Rel-17: LTE/NR spectrum sharing in Band 40/n40
+      - "DSS_LTE_B40_NR_Bn40-Core"               # Rel-17: Core part: DSS_LTE_B40_NR_Bn40
+      - "DSS_LTE_B40_NR_Bn40-Perf"               # Rel-17: Perf. part: DSS_LTE_B40_NR_Bn40
+      - "EDCE5"                                  # Rel-15: EPC enhancements to support 5G New Radio via Dual Connectivity
+      - "EDCE5-CH"                               # Rel-15: Charging aspects of EDCE5: PS Charging enhancements to support 5G New Radio via Dual Connect
+      - "ENDC_PC2_R17_xLTE_yNR"                  # Rel-17: Rel-17 Power Class 2 for EN-DC with x LTE bands + y NR band(s) in DL and with 1 LTE band +1 
+      - "ENDC_PC2_R17_xLTE_yNR-Core"             # Rel-17: Core part: ENDC_PC2_R17_xLTE_yNR
+      - "ENDC_PC2_R17_xLTE_yNR-Perf"             # Rel-17: Perf. Part: ENDC_PC2_R17_xLTE_yNR
+      - "ENDC_PC2_R17_xLTE_yNR-UEConTest"        # Rel-17: UE Conformance - Power Class 2 for EN-DC with x LTE bands + y NR band(s) in DL and with 1 LT
+      - "ENDC_R17_1BLTE_1BNR_MS"                 # Rel-17: Addition of MSD (Maximum Sensitivity Degradation) for inter-band EN-DC combinations (1 band 
+      - "ENDC_R17_1BLTE_1BNR_MSD-Core"           # Rel-17: Core part: ENDC_R17_1BLTE_1BNR_MS
+      - "ENDC_UE_PC2_R17_NR_TDD"                 # Rel-17: High power UE (power class 2) for EN-DC with 1 LTE band + 1 NR TDD band
+      - "ENDC_UE_PC2_R17_NR_TDD-Core"            # Rel-17: Core part: ENDC_UE_PC2_R17_NR_TDD
+      - "ENDC_UE_PC2_R17_NR_TDD-Perf"            # Rel-17: Perf. part: ENDC_UE_PC2_R17_NR_TDD
+      - "ENDC_UE_PC2_R17_NR_TDD-UEConTest"       # Rel-17: UE Conformance - ENDC_UE_PC2_R17_NR_TDD
+      - "ENDC_UE_PC2_TDD_TDD"                    # Rel-16: High power UE (power class 2) for EN-DC (1 LTE TDD band + 1 NR TDD band)
+      - "ENDC_UE_PC2_TDD_TDD-Core"               # Rel-16: Core part: High power UE (power class 2) for EN-DC (1 LTE TDD band + 1 NR TDD band)
+      - "ENDC_UE_PC2_TDD_TDD-Perf"               # Rel-16: Perf. part: Power class 2 UE for EN-DC (1 LTE TDD band + 1 NR TDD band)
+      - "eNPN_Ph2-NGRAN-Core"                    # Rel-18: Core part: Non-Public Networks Phase 2: NG-RAN aspects
+      - "eNS_Ph3-NR"                             # Rel-18: Network Slicing Phase 3: NR aspects
+      - "eNS_Ph3-NR-Core"                        # Rel-18: Core part: Network Slicing Phase 3: NR aspects
+      - "HPUE_FR1_DC_LTE_NR_R18"                 # Rel-18: Rel-18 High power UE (power class m with 1<m<3) for a single FR1 band in UL of Dual Connecti
+      - "HPUE_FR1_DC_LTE_NR_R18-Core"            # Rel-18: Core part: Rel-18 High power UE (power class m with 1<m<3) for a single FR1 band in UL of Du
+      - "HPUE_FR1_DC_LTE_NR_R18-Perf"            # Rel-18: Perf. part: Rel-18 High power UE (power class m with 1<m<3) for a single FR1 band in UL of D
+      - "HPUE_FR1_FDD_NR_CADC_R18"               # Rel-18: Rel-18 High power UE (power class 2) for a single FR1 NR FDD band in UL of NR inter-band CA/
+      - "HPUE_FR1_FDD_NR_CADC_R18-Core"          # Rel-18: Core part: Rel-18 High power UE (power class 2) for a single FR1 NR FDD band in UL of NR int
+      - "HPUE_FR1_FDD_NR_CADC_R18-Perf"          # Rel-18: Perf. part: Rel-18 High power UE (power class 2) for a single FR1 NR FDD band in UL of NR in
+      - "HPUE_FR1_TDD_NR_CADC_SUL_R18"           # Rel-18: Rel-18 High power UE (power class 1,5 and 2) for a single FR1 NR TDD band in UL of NR inter-
+      - "HPUE_FR1_TDD_NR_CADC_SUL_R18-Core"      # Rel-18: Core part: Rel-18 High power UE (power class 1,5 and 2) for a single FR1 NR TDD band in UL o
+      - "HPUE_FR1_TDD_NR_CADC_SUL_R18-Perf"      # Rel-18: Perf. part: Rel-18 High power UE (power class 1,5 and 2) for a single FR1 NR TDD band in UL 
+      - "HPUE_NR_FR1_FDD_R18"                    # Rel-18: High power UE (power class 2) for NR FR1 FDD single band
+      - "HPUE_NR_FR1_FDD_R18-Core"               # Rel-18: Core part: High power UE (power class 2) for NR FR1 FDD single band
+      - "HPUE_NR_FR1_FDD_R18-Perf"               # Rel-18: Perf. part: High power UE (power class 2) for NR FR1 FDD single band
+      - "HPUE_NR_FR1_TDD_intra_CA_R18"           # Rel-18: High power UE (power class 1.5 or 2) for intra-band Carrier Aggregation combinations of a si
+      - "HPUE_NR_FR1_TDD_intra_CA_R18-Core"      # Rel-18: Core part: High power UE (power class 1.5 or 2) for intra-band Carrier Aggregation combinati
+      - "HPUE_NR_FR1_TDD_intra_CA_R18-Perf"      # Rel-18: Perf. part: High power UE (power class 1.5 or 2) for intra-band Carrier Aggregation combinat
+      - "HPUE_NR_FR1_TDD_R18"                    # Rel-18: High power UE (power class 1.5) for NR FR1 TDD single band
+      - "HPUE_NR_FR1_TDD_R18-Core"               # Rel-18: Core part: High power UE (power class 1.5) for NR FR1 TDD single band
+      - "HPUE_NR_FR1_TDD_R18-Perf"               # Rel-18: Perf. part: High power UE (power class 1.5) for NR FR1 TDD single band
+      - "HPUE_PC1_5_n77_n78"                     # Rel-17: High-power UE (power class 1.5) operation in NR bands n77 and n78
+      - "HPUE_PC1_5_n77_n78-UEConTest"           # Rel-17: UE Conformance - High-power UE (power class 1.5) operation in NR bands n77 and n78
+      - "IoT_NTN_enh"                            # Rel-18: IoT (Internet of Things) NTN (non-terrestrial network) enhancements
+      - "IoT_NTN_enh-Core"                       # Rel-18: Core part: IoT (Internet of Things) NTN (non-terrestrial network) enhancements
+      - "IoT_NTN_enh-Perf"                       # Rel-18: Perf. Part: IoT (Internet of Things) NTN (non-terrestrial network) enhancements
+      - "IoT_NTN_extLband"                       # Rel-18: Introduction of the Extended L-band (UL 1668-1675MHz, DL 1518-1525MHz) for IoT NTN
+      - "IoT_NTN_extLband-Core"                  # Rel-18: Core part: Introduction of the Extended L-band (UL 1668-1675MHz, DL 1518-1525MHz) for IoT NT
+      - "IoT_NTN_extLband-Perf"                  # Rel-18: Perf. part: Introduction of the Extended L-band (UL 1668-1675MHz, DL 1518-1525MHz) for IoT N
+      - "IoT_NTN_FDD_LS_band"                    # Rel-18: Introduction of FDD LTE band (L+S band) for IoT NTN operation
+      - "IoT_NTN_FDD_LS_band-Core"               # Rel-18: Core part: Introduction of FDD LTE band (L+S band) for IoT NTN operation
+      - "IoT_NTN_FDD_LS_band-Perf"               # Rel-18: Perf. part: Introduction of FDD LTE band (L+S band) for IoT NTN operation
+      - "LPHAP"                                  # Rel-18: Low Power High Accuracy Positioning for industrial IoT scenarios
+      - "LTE_5GCN_connect"                       # Rel-15: LTE connectivity to 5G-CN
+      - "LTE_NBIOT_eMTC_NTN_req"                 # Rel-18: NB-IoT/eMTC Core and Perf requirements for NTN
+      - "LTE_NBIoT_eMTC_NTN_req-Core"            # Rel-18: Core part: NB-IoT (Narrowband IoT)/eMTC (enhanced Machine Type Communication) core & perform
+      - "LTE_NBIoT_eMTC_NTN_req-Perf"            # Rel-18: Perf. part: NB-IoT (Narrowband IoT)/eMTC (enhanced Machine Type Communication) core & perfor
+      - "LTE_NBIOT_eMTC_NTN_req-UEConTest"       # Rel-18: UE Conformance - NB-IoT (Narrowband IoT)/eMTC (enhanced Machine Type Communication) core & p
+      - "LTE_NR_arch_evo"                        # Rel-16: eNB(s) Architecture Evolution for E-UTRAN and NG-RAN
+      - "LTE_NR_arch_evo-Core"                   # Rel-16: Core part: eNB(s) Architecture Evolution for E-UTRAN and NG-RAN
+      - "LTE_NR_arch_evo_enh"                    # Rel-17: Enhanced eNB(s) architecture evolution for E-UTRAN and NG-RAN
+      - "LTE_NR_arch_evo_enh-Core"               # Rel-17: Core part: LTE_NR_arch_evo_enh
+      - "LTE_NR_B41_Bn41_PC29dBm"                # Rel-16: 29 dBm UE Power Class for LTE band 41 and NR Band n41
+      - "LTE_NR_B41_Bn41_PC29dBm-Core"           # Rel-16: Core part: 29 dBm UE Power Class for LTE band 41 and NR Band n41
+      - "LTE_NR_DC_CA_enh"                       # Rel-16: LTE-NR & NR-NR Dual Connectivity and NR Carrier Aggregation enhancements
+      - "LTE_NR_DC_CA_enh-Core"                  # Rel-16: Core part: LTE-NR & NR-NR Dual Connectivity and NR CA enhancements
+      - "LTE_NR_DC_CA_enh-Perf"                  # Rel-16: Perf. part: LTE-NR & NR-NR Dual Connectivity and NR CA enhancements
+      - "LTE_NR_DC_enh2"                         # Rel-17: Further Multi-RAT Dual-Connectivity enhancements
+      - "LTE_NR_DC_enh2-Core"                    # Rel-17: Core part: Further Multi-RAT Dual-Connectivity enhancements
+      - "LTE_NR_DC_enh2-Perf"                    # Rel-17: Perf. part: Further Multi-RAT Dual-Connectivity enhancements
+      - "LTE_NR_HPUE_FWVM"                       # Rel-17: High-power UE operation for fixed-wireless/vehicle-mounted use cases in LTE bands and NR ban
+      - "LTE_NR_HPUE_FWVM-Core"                  # Rel-17: Core part: High-power UE operation for fixed-wireless/vehicle-mounted use cases in LTE bands
+      - "LTE_NR_HPUE_FWVM-Perf"                  # Rel-17: Perf. part: High-power UE operation for fixed-wireless/vehicle-mounted use cases in LTE band
+      - "LTE_NR_HPUE_FWVM_R18"                   # Rel-18: High-power UE operation for fixed-wireless/vehicle-mounted use cases in LTE bands and NR ban
+      - "LTE_NR_HPUE_FWVM_R18-Core"              # Rel-18: Core part: High-power UE operation for fixed-wireless/vehicle-mounted use cases in LTE bands
+      - "LTE_NR_MUSIM"                           # Rel-17: Support for Multi-SIM devices for LTE/NR
+      - "LTE_NR_MUSIM-Core"                      # Rel-17: Core part: Support for Multi-SIM devices for LTE/NR
+      - "LTE_NR_Simult_RxTx"                     # Rel-17: Simultaneous Rx/Tx band combinations for NR CA/DC, NR SUL and LTE/NR DC
+      - "LTE_NR_Simult_RxTx-Core"                # Rel-17: Core part: LTE_NR_Simult_RxTx
+      - "LTE_NR_Simult_RxTx-Perf"                # Rel-17: Perf. part: LTE_NR_Simult_RxTx
+      - "LTE_NR_Simult_RxTx_R18"                 # Rel-18: Simultaneous Rx/Tx band combinations for NR CA/DC, NR SUL and LTE/NR DC in Rel-18
+      - "LTE_NR_Simult_RxTx_R18-Core"            # Rel-18: Core part: Simultaneous Rx/Tx band combinations for NR CA/DC, NR SUL and LTE/NR DC in Rel-18
+      - "LTE_NR_Simult_RxTx_R18-Perf"            # Rel-18: Perf. part: Simultaneous Rx/Tx band combinations for NR CA/DC, NR SUL and LTE/NR DC in Rel-1
+      - "LTE_terr_bcast"                         # Rel-16: LTE-based 5G terrestrial broadcast
+      - "LTE_terr_bcast-Core"                    # Rel-16: Core part: LTE-based 5G terrestrial broadcast
+      - "LTE_terr_bcast-Perf"                    # Rel-16: Perf. part: LTE-based 5G terrestrial broadcast
+      - "LTE_terr_bcast_bands_part1"             # Rel-17: New bands and bandwidth allocation for 5G terrestrial broadcast - part 1
+      - "LTE_terr_bcast_bands_part2-Core"        # Rel-18: Core part: New bands and bandwidth allocation for 5G terrestrial broadcast - part 2
+      - "MSR_GSM_UTRA_LTE_NR"                    # Rel-16: Introduction of GSM, UTRA, E-UTRA and NR capability set(s) (CS(s)) to the multi-standard rad
+      - "MSR_GSM_UTRA_LTE_NR-Core"               # Rel-16: Core part: Introduction of GSM, UTRA, E-UTRA and NR capability set(s) (CS(s)) to the multi-s
+      - "MSR_GSM_UTRA_LTE_NR-Perf"               # Rel-16: Perf. part: Introduction of GSM, UTRA, E-UTRA and NR capability set(s) (CS(s)) to the multi-
+      - "Netw_Energy_NR"                         # Rel-18: Network energy savings for NR
+      - "Netw_Energy_NR-Core"                    # Rel-18: Core part: Network energy savings for NR
+      - "Netw_Energy_NR-Perf"                    # Rel-18: Perf. part: Network energy savings for NR
+      - "NG_RAN_PRN"                             # Rel-16: Private Network Support for NG-RAN
+      - "NG_RAN_PRN-Core"                        # Rel-16: Core part: Private Network Support for NG-RAN
+      - "NG_RAN_PRN_enh"                         # Rel-17: Enhancement of Private Network support for NG-RAN
+      - "NG_RAN_PRN_enh-Core"                    # Rel-17: Core part: Enhancement of Private Network support for NG-RAN
+      - "NonCol_intraB_ENDC_NR_CA"               # Rel-18: Support of intra-band non-collocated EN-DC/NR-CA deployment
+      - "NonCol_intraB_ENDC_NR_CA-Core"          # Rel-18: Core part: Support of intra-band non-collocated EN-DC/NR-CA deployment
+      - "NonCol_intraB_ENDC_NR_CA-Perf"          # Rel-18: Perf. part: Support of intra-band non-collocated EN-DC/NR-CA deployment
+      - "NR_2step_RACH"                          # Rel-16: 2-step RACH for NR
+      - "NR_2step_RACH-Core"                     # Rel-16: Core part: 2-step RACH for NR
+      - "NR_2step_RACH-Perf"                     # Rel-16: Perf. part: 2-step RACH for NR
+      - "NR_2SUL_cell_combos_R18"                # Rel-18: Rel-18 NR Carrier Aggregation (CA) band combinations with two SUL cells
+      - "NR_2SUL_cell_combos_R18-Core"           # Rel-18: Core part: Rel-18 NR Carrier Aggregation (CA) band combinations with two SUL cells
+      - "NR_2SUL_cell_combos_R18-Perf"           # Rel-18: Perf. part: Rel-18 NR Carrier Aggregation (CA) band combinations with two SUL cells
+      - "NR_47GHz_band"                          # Rel-17: Introduction of NR 47GHz band
+      - "NR_47GHz_band-Core"                     # Rel-17: Core part: Introduction of NR 47GHz band
+      - "NR_47GHz_band-Perf"                     # Rel-17: Perf. part: Introduction of NR 47GHz band
+      - "NR_600MHz_APT"                          # Rel-18: APT 600MHz NR band
+      - "NR_600MHz_APT-Core"                     # Rel-18: Core part: APT 600MHz NR band
+      - "NR_600MHz_APT-Perf"                     # Rel-18: Perf. part: APT 600MHz NR band
+      - "NR_6GHz"                                # Rel-17: Introduction of 6GHz NR licensed bands
+      - "NR_6GHz-Core"                           # Rel-17: Core part: Introduction of 6GHz NR licensed bands
+      - "NR_6GHz-Perf"                           # Rel-17: Perf. part: Introduction of 6GHz NR licensed bands
+      - "NR_6GHz_add_bands"                      # Rel-18: Introduction of additional 6GHz NR licensed bands
+      - "NR_6GHz_add_bands-Core"                 # Rel-18: Core part: Introduction of additional 6GHz NR licensed bands
+      - "NR_6GHz_add_bands-Perf"                 # Rel-18: Perf. part: Introduction of additional 6GHz NR licensed bands
+      - "NR_6GHz_unlic_EU"                       # Rel-17: Introduction of lower 6GHz NR unlicensed operation for Europe
+      - "NR_6GHz_unlic_EU-Core"                  # Rel-17: Core part: Introduction of lower 6GHz NR unlicensed operation for Europe
+      - "NR_6GHz_unlic_EU-Perf"                  # Rel-17: Perf. part: Introduction of lower 6GHz NR unlicensed operation for Europe
+      - "NR_6GHz_unlic_full"                     # Rel-17: Introduction of operation in full unlicensed band 5925-7125MHz for NR
+      - "NR_6GHz_unlic_full-Core"                # Rel-17: Core part: Introduction of operation in full unlicensed band 5925-7125MHz for NR
+      - "NR_6GHz_unlic_full-Perf"                # Rel-17: Perf. part: Introduction of operation in full unlicensed band 5925-7125MHz for NR
+      - "NR_700800900_combo_enh"                 # Rel-18: Enhancement for 700/800/900MHz band combinations for NR
+      - "NR_700800900_combo_enh-Core"            # Rel-18: Core part: Enhancement for 700/800/900MHz band combinations for NR
+      - "NR_700800900_combo_enh-Perf"            # Rel-18: Perf. part: Enhancement for 700/800/900MHz band combinations for NR
+      - "NR_900MHz_US"                           # Rel-18: Introduction of 900 MHz NR band in the US
+      - "NR_900MHz_US-Core"                      # Rel-18: Core Part: Introduction of 900 MHz NR band in the US
+      - "NR_900MHz_US-Perf"                      # Rel-18: Perf. part: Introduction of 900 MHz NR band in the US
+      - "NR_AIML_NGRAN"                          # Rel-18: Artificial Intelligence (AI)/Machine Learning (ML) for NG-RAN
+      - "NR_AIML_NGRAN-Core"                     # Rel-18: Core part: Artificial Intelligence (AI)/Machine Learning (ML) for NG-RAN
+      - "NR_ATG"                                 # Rel-18: Air-to-ground network for NR
+      - "NR_ATG-Core"                            # Rel-18: Core part: Air-to-ground network for NR
+      - "NR_ATG-Perf"                            # Rel-18: Perf. part: Air-to-ground network for NR
+      - "NR_band_n24"                            # Rel-17: Introduction of NR band 24
+      - "NR_band_n24-Core"                       # Rel-17: Core part: Introduction of NR band 24
+      - "NR_band_n24-Perf"                       # Rel-17: Perf. part: Introduction of NR band 24
+      - "NR_band_n65"                            # Rel-16: Band 65 for New Radio
+      - "NR_band_n65-Core"                       # Rel-16: Core part: Band 65 for New Radio
+      - "NR_band_n65-Perf"                       # Rel-16: Perf. part: Band 65 for New Radio
+      - "NR_bands_R17_BWs"                       # Rel-17: Adding channel bandwidth support to existing NR bands
+      - "NR_bands_R17_BWs-Core"                  # Rel-17: Core part: NR_bands_R17_BWs
+      - "NR_bands_R18_BWs"                       # Rel-18: Adding new channel bandwidth(s) support to existing NR bands
+      - "NR_bands_R18_BWs-Core"                  # Rel-18: Core part: Adding new channel bandwidth(s) support to existing NR bands
+      - "NR_bands_UL_MIMO_PC3_R17"               # Rel-17: Additional NR bands for UL-MIMO power class 3 (PC3) in Rel-17
+      - "NR_bands_UL_MIMO_PC3_R17-Core"          # Rel-17: Core part: NR_bands_UL_MIMO_PC3_R17
+      - "NR_bands_UL_MIMO_PC3_R17-Perf"          # Rel-17: Perf. part: NR_bands_UL_MIMO_PC3_R17
+      - "NR_bands_UL_MIMO_R18"                   # Rel-18: Additional NR bands for UL-MIMO in Rel-18
+      - "NR_bands_UL_MIMO_R18-Core"              # Rel-18: Core part: Additional NR bands for UL-MIMO in Rel-18
+      - "NR_bands_UL_MIMO_R18-Perf"              # Rel-18: Perf. part: Additional NR bands for UL-MIMO in Rel-18
+      - "NR_BCS4-Core"                           # Rel-17: Introduction of bandwidth combination set 4 (BCS4) for NR
+      - "NR_BWP_wor"                             # Rel-18: Complete the specification support for BandWidth Part operation without restriction in NR
+      - "NR_BWP_wor-Core"                        # Rel-18: Core part: Complete the specification support for BandWidth Part operation without restricti
+      - "NR_BWP_wor-Perf"                        # Rel-18: Perf. part: Complete the specification support for BandWidth Part operation without restrict
+      - "NR_CA_R16_3BDL_1BUL"                    # Rel-16: Rel16 NR inter-band Carrier Aggregation for 3 bands DL with 1 band UL
+      - "NR_CA_R16_3BDL_1BUL-Core"               # Rel-16: Core part: Rel16 NR inter-band Carrier Aggregation for 3 bands DL with 1 band UL
+      - "NR_CA_R16_3BDL_1BUL-Perf"               # Rel-16: Perf. part: Rel16 NR inter-band Carrier Aggregation for 3 bands DL with 1 band UL
+      - "NR_CA_R16_4BDL_1BUL"                    # Rel-16: Rel-16 NR inter-band Carrier Aggregation for 4 bands DL with 1 band UL
+      - "NR_CA_R16_4BDL_1BUL-Core"               # Rel-16: Core part: Rel-16 NR inter-band Carrier Aggregation for 4 bands DL with 1 band UL
+      - "NR_CA_R16_4BDL_1BUL-Perf"               # Rel-16: Perf. part: Rel-16 NR inter-band Carrier Aggregation for 4 bands DL with 1 band UL
+      - "NR_CA_R16_intra"                        # Rel-16: Rel-16 NR intra band CA for xCC DL/yCC UL including contiguous and non-contiguous spectrum (
+      - "NR_CA_R16_intra-Core"                   # Rel-16: Core part: Rel-16 NR intra band CA for xCC DL/yCC UL including contiguous and non-contiguous
+      - "NR_CA_R16_intra-Perf"                   # Rel-16: Perf. part: Rel-16 NR intra band CA for xCC DL/yCC UL including contiguous and non-contiguou
+      - "NR_CA_R17_3BDL_1BUL"                    # Rel-17: NR iterbCA for 3 bands DL with 1 band UL
+      - "NR_CA_R17_3BDL_1BUL-Core"               # Rel-17: Core part: NR_CA_R17_3BDL_1BUL
+      - "NR_CA_R17_3BDL_1BUL-Perf"               # Rel-17: Perf. part: NR_CA_R17_3BDL_1BUL
+      - "NR_CA_R17_4BDL_1BUL"                    # Rel-17: NR iterbCA for 4 bands DL with 1 band UL
+      - "NR_CA_R17_4BDL_1BUL-Core"               # Rel-17: Core part: NR_CA_R17_4BDL_1BUL
+      - "NR_CA_R17_4BDL_1BUL-Perf"               # Rel-17: Perf. part: NR_CA_R17_4BDL_1BUL
+      - "NR_CA_R17_Intra"                        # Rel-17: NR itrabCA for xCC DL/yCC UL including contiguous and non-contiguous spectrum (x>=y)
+      - "NR_CA_R17_Intra-Core"                   # Rel-17: Core part: NR_CA_R17_Intra
+      - "NR_CA_R17_Intra-Perf"                   # Rel-17: Perf. Part: NR_CA_R17_Intra
+      - "NR_CA_R18_Intra"                        # Rel-18: Rel-18 NR intra band Carrier Aggregation for xCC DL/yCC UL including contiguous and non-cont
+      - "NR_CA_R18_Intra-Core"                   # Rel-18: Core part: Rel-18 NR intra band Carrier Aggregation for xCC DL/yCC UL including contiguous a
+      - "NR_CA_R18_Intra-Perf"                   # Rel-18: Perf. part: Rel-18 NR intra band Carrier Aggregation for xCC DL/yCC UL including contiguous 
+      - "NR_CADC_NR_LTE_DC_R16-UEConTest"        # Rel-16: UE Conformance Test Aspects - Rel-16 NR CA and DC; and NR and LTE DC Configurations
+      - "NR_CADC_NR_LTE_DC_R17-UEConTest"        # Rel-17: UE Conformance - Rel-17 NR CA and DC; and NR and LTE DC Configurations
+      - "NR_CADC_R16_2BDL_xBUL"                  # Rel-16: Rel-16 NR inter-band CA/Dual Connectivity for 2 bands DL with x bands UL (x=1, 2)
+      - "NR_CADC_R16_2BDL_xBUL-Core"             # Rel-16: Core part: Rel-16 NR inter-band CA/Dual Connectivity for 2 bands DL with x bands UL (x=1, 2)
+      - "NR_CADC_R16_2BDL_xBUL-Perf"             # Rel-16: Perf. part: Rel-16 NR inter-band CA/Dual Connectivity for 2 bands DL with x bands UL (x=1, 2
+      - "NR_CADC_R16_3BDL_2BUL"                  # Rel-16: Rel-16 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with 2 bands UL
+      - "NR_CADC_R16_3BDL_2BUL-Core"             # Rel-16: Core part: Rel-16 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with 2 
+      - "NR_CADC_R16_3BDL_2BUL-Perf"             # Rel-16: Perf. part: Rel-16 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with 2
+      - "NR_CADC_R17_2BDL_xBUL"                  # Rel-17: NR iterbCA/Dual Connectivity for 2 bands DL with x bands UL (x=1,2)
+      - "NR_CADC_R17_2BDL_xBUL-Core"             # Rel-17: Core part: NR_CADC_R17_2BDL_xBUL
+      - "NR_CADC_R17_2BDL_xBUL-Perf"             # Rel-17: Perf. part: NR_CADC_R17_2BDL_xBUL
+      - "NR_CADC_R17_3BDL_2BUL"                  # Rel-17: NR iterbCA/Dual Connectivity for 3 bands DL with 2 bands UL
+      - "NR_CADC_R17_3BDL_2BUL-Core"             # Rel-17: Core part: NR_CADC_R17_3BDL_2BUL
+      - "NR_CADC_R17_3BDL_2BUL-Perf"             # Rel-17: Perf. part: NR_CADC_R17_3BDL_2BUL
+      - "NR_CADC_R17_4BDL_2BUL"                  # Rel-17: NR iterbCA/Dual connectivity for DL 4 bands and 2UL bands
+      - "NR_CADC_R17_4BDL_2BUL-Core"             # Rel-17: Core part: NR_CADC_R17_4BDL_2BUL
+      - "NR_CADC_R17_4BDL_2BUL-Perf"             # Rel-17: Perf. part: NR_CADC_R17_4BDL_2BUL
+      - "NR_CADC_R17_5BDL_xBUL"                  # Rel-17: NR iterbCA for 5 bands DL with x bands UL (x=1, 2)
+      - "NR_CADC_R17_5BDL_xBUL-Core"             # Rel-17: Core part: NR_CADC_R17_5BDL_xBUL
+      - "NR_CADC_R17_5BDL_xBUL-Perf"             # Rel-17: Perf. part: NR_CADC_R17_5BDL_xBUL
+      - "NR_CADC_R18_2BDL_xBUL"                  # Rel-18: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 2 bands DL with x bands UL (x
+      - "NR_CADC_R18_2BDL_xBUL-Core"             # Rel-18: Core part: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 2 bands DL with x 
+      - "NR_CADC_R18_2BDL_xBUL-Perf"             # Rel-18: Perf. part: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 2 bands DL with x
+      - "NR_CADC_R18_3BDL_xBUL"                  # Rel-18: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with x bands UL (x
+      - "NR_CADC_R18_3BDL_xBUL-Core"             # Rel-18: Core part: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with x 
+      - "NR_CADC_R18_3BDL_xBUL-Perf"             # Rel-18: Perf. part: Rel-18 NR Inter-band Carrier Aggregation/Dual Connectivity for 3 bands DL with x
+      - "NR_CADC_R18_yBDL_xBUL"                  # Rel-18: Rel-18 NR inter-band Carrier Aggregation/Dual Connectivity for y bands DL (y=4, 5, 6) with x
+      - "NR_CADC_R18_yBDL_xBUL-Core"             # Rel-18: Core part: Rel-18 NR inter-band Carrier Aggregation/Dual Connectivity for y bands DL (y=4, 5
+      - "NR_CADC_R18_yBDL_xBUL-Perf"             # Rel-18: Perf. part: Rel-18 NR inter-band Carrier Aggregation/Dual Connectivity for y bands DL (y=4, 
+      - "NR_channel_raster_enh"                  # Rel-18: NR channel raster enhancement
+      - "NR_channel_raster_enh-Core"             # Rel-18: Core part: NR channel raster enhancement
+      - "NR_CLI_RIM"                             # Rel-16: Cross Link Interference (CLI) handling and Remote Interference Management (RIM) for NR
+      - "NR_CLI_RIM-Core"                        # Rel-16: Core part: Cross Link Interference (CLI) handling and Remote Interference Management (RIM) f
+      - "NR_CLI_RIM-Perf"                        # Rel-16: Perf. part: Cross Link Interference (CLI) handling and Remote Interference Management (RIM) 
+      - "NR_cov_enh"                             # Rel-17: NR coverage enhancements
+      - "NR_cov_enh-Core"                        # Rel-17: Core part: NR_cov_enh
+      - "NR_cov_enh-Perf"                        # Rel-17: Perf. part: NR_cov_enh
+      - "NR_cov_enh2"                            # Rel-18: Further NR coverage enhancements
+      - "NR_cov_enh2-Core"                       # Rel-18: Core part: Further NR coverage enhancements
+      - "NR_cov_enh2-Perf"                       # Rel-18: Perf. part: Further NR coverage enhancements
+      - "NR_CPUP_Split"                          # Rel-15: Separation of CP and UP for Split Option 2 of NR
+      - "NR_CSIRS_L3meas"                        # Rel-16: RRM requirement for CSI-RS based L3 measurement in NR
+      - "NR_CSIRS_L3meas-Core"                   # Rel-16: Core part: RRM requirement for CSI-RS based L3 measurement in NR
+      - "NR_CSIRS_L3meas-Perf"                   # Rel-16: Perf. part: RRM requirement for CSI-RS based L3 measurement in NR
+      - "NR_demod_enh2"                          # Rel-17: Further enhancement on NR demodulation performance
+      - "NR_demod_enh2-Perf"                     # Rel-17: Perf. part: NR_demod_enh2
+      - "NR_demod_enh3"                          # Rel-18: NR demodulation performance evolution
+      - "NR_demod_enh3-Perf"                     # Rel-18: Perf. part: NR demodulation performance evolution
+      - "NR_DL1024QAM_FR1"                       # Rel-17: Introduction of DL 1024QAM for NR frequency range 1 (FR1)
+      - "NR_DL1024QAM_FR1-Core"                  # Rel-17: Core part: Introduction of DL 1024QAM for NR FR1
+      - "NR_DL1024QAM_FR1-Perf"                  # Rel-17: Perf. part: Introduction of DL 1024QAM for NR FR1
+      - "NR_DL256QAM_FR2"                        # Rel-16: Add support of NR DL 256QAM for frequency range 2 (FR2)
+      - "NR_DL256QAM_FR2-Core"                   # Rel-16: Core part: Add support of NR DL 256QAM for frequency range 2 (FR2)
+      - "NR_DL256QAM_FR2-Perf"                   # Rel-16: Perf. part: Add support of NR DL 256QAM for frequency range 2 (FR2)
+      - "NR_DSS"                                 # Rel-17: NR Dynamic spectrum sharing (DSS)
+      - "NR_DSS-Core"                            # Rel-17: Core part: NR DSS
+      - "NR_DSS_enh"                             # Rel-18: Enhancement of NR Dynamic Spectrum Sharing (DSS)
+      - "NR_DSS_enh-Core"                        # Rel-18: Core part: Enhancement of NR Dynamic Spectrum Sharing (DSS)
+      - "NR_DSS_enh-Perf"                        # Rel-18: Perf. part: Enhancement of NR Dynamic Spectrum Sharing (DSS)
+      - "NR_eMIMO"                               # Rel-16: Enhancements on MIMO for NR
+      - "NR_eMIMO-Core"                          # Rel-16: Core part: Enhancements on MIMO for NR
+      - "NR_eMIMO-Perf"                          # Rel-16: Perf. part: Enhancements on MIMO for NR
+      - "NR_eMIMO-UEConTest"                     # Rel-16: UE Conformance Test Aspects - Enhancements on MIMO for NR
+      - "NR_ENDC_RF_FR1_enh2"                    # Rel-18: Further RF requirements enhancement for NR and EN-DC in frequency range 1 (FR1)
+      - "NR_ENDC_RF_FR1_enh2-Core"               # Rel-18: Core part: Further RF requirements enhancement for NR and EN-DC in frequency range 1 (FR1)
+      - "NR_ENDC_RF_FR1_enh2-Perf"               # Rel-18: Perf. part: Further RF requirements enhancement for NR and EN-DC in frequency range 1 (FR1)
+      - "NR_ENDC_SON_MDT_enh"                    # Rel-17: Enhancement of data collection for SON (Self-Organising Networks)/MDT (Minimization of Drive
+      - "NR_ENDC_SON_MDT_enh-Core"               # Rel-17: Core part: Enhancement of data collection for SON (Self-Organising Networks)/MDT (Minimizati
+      - "NR_ENDC_SON_MDT_enh-UEConTest"          # Rel-18: UE Conformance - Enhancement of data collection for SON (Self-Organising Networks)/MDT (Mini
+      - "NR_ENDC_SON_MDT_enh2"                   # Rel-18: Further enhancement of data collection for SON (Self-Organising Networks)/MDT (Minimization 
+      - "NR_ENDC_SON_MDT_enh2-Core"              # Rel-18: Core part: Further enhancement of data collection for SON (Self-Organising Networks)/MDT (Mi
+      - "NR_ext_to_71GHz"                        # Rel-17: Extending current NR operation to 71GHz
+      - "NR_ext_to_71GHz-Core"                   # Rel-17: Core part: Extending current NR operation to 71GHz
+      - "NR_ext_to_71GHz-Perf"                   # Rel-17: Perf. part: Extending current NR operation to 71GHz
+      - "NR_FDD_bands_R18_redca"                 # Rel-18: Adding new NR FDD bands for RedCap (Reduced Capability) in Rel-18
+      - "NR_FDD_bands_R18_redcap-Core"           # Rel-18: Core part: Adding new NR FDD bands for RedCap (Reduced Capability) in Rel-18
+      - "NR_FDD_bands_varduplex"                 # Rel-16: Introduction of NR FDD bands with variable duplex and corresponding framework
+      - "NR_FDD_bands_varduplex-Core"            # Rel-16: Core part: Introduction of NR FDD bands with variable duplex and corresponding framework
+      - "NR_FDD_ULn28_DLn75_n76"                 # Rel-18: Addition of FDD NR bands using the uplink from n28 and the downlink of n75 and n76
+      - "NR_FDD_ULn28_DLn75_n76-Core"            # Rel-18: Core part: Addition of FDD NR bands using the uplink from n28 and the downlink of n75 and n7
+      - "NR_FDD_ULn28_DLn75_n76-Perf"            # Rel-18: Perf. part: Addition of FDD NR bands using the uplink from n28 and the downlink of n75 and n
+      - "NR_feMIMO"                              # Rel-17: Further enhancements on MIMO for NR
+      - "NR_feMIMO-Core"                         # Rel-17: Core part: Further enhancements on MIMO for NR
+      - "NR_feMIMO-Perf"                         # Rel-17: Perf. part: Further enhancements on MIMO for NR
+      - "NR_FR1_35MHz_45MHz_BW"                  # Rel-17: Introduction of channel bandwidths 35MHz and 45MHz for NR FR1
+      - "NR_FR1_35MHz_45MHz_BW-Core"             # Rel-17: Core part: NR_FR1_35MHz_45MHz_BW
+      - "NR_FR1_35MHz_45MHz_BW-Perf"             # Rel-17: Perf. Part: NR_FR1_35MHz_45MHz_BW
+      - "NR_FR1_lessthan_5MHz_BW"                # Rel-18: NR support for dedicated spectrum less than 5MHz for FR1
+      - "NR_FR1_lessthan_5MHz_BW-Core"           # Rel-18: Core part: NR support for dedicated spectrum less than 5MHz for FR1
+      - "NR_FR1_lessthan_5MHz_BW-Perf"           # Rel-18: Perf. part: NR support for dedicated spectrum less than 5MHz for FR1
+      - "NR_FR1_TRP_TRS"                         # Rel-17: Introduction of UE TRP (Total Radiated Power) and TRS (Total Radiated Sensitivity) requireme
+      - "NR_FR1_TRP_TRS-Core"                    # Rel-17: Core part: NR_FR1_TRP_TRS
+      - "NR_FR1_TRP_TRS-Perf"                    # Rel-17: Perf. part: NR_FR1_TRP_TRS
+      - "NR_FR1_TRP_TRS_enh"                     # Rel-18: Enhancement of UE TRP (Total Radiated Power) and TRS (Total Radiated Sensitivity) requiremen
+      - "NR_FR1_TRP_TRS_enh-Core"                # Rel-18: Core part: Enhancement of UE TRP and TRS requirements and test methodologies for FR1 (NR SA 
+      - "NR_FR1_TRP_TRS_enh-Perf"                # Rel-18: Perf. Part: Enhancement of UE TRP and TRS requirements and test methodologies for FR1 (NR SA
+      - "NR_FR2_FWA_Bn257_Bn258"                 # Rel-17: Introduction of FR2 FWA (Fixed Wireless Access) UE with maximum TRP (Total Radiated Power) o
+      - "NR_FR2_FWA_Bn257_Bn258-Core"            # Rel-17: Core part: NR_FR2_FWA_Bn257_Bn258
+      - "NR_FR2_FWA_Bn257_Bn258-Perf"            # Rel-17: Perf. Part: NR_FR2_FWA_Bn257_Bn258
+      - "NR_FR2_FWA_Bn259"                       # Rel-17: Introduction of FR2 FWA (Fixed Wireless Access) UE with maximum TRP of 23dBm for band n259
+      - "NR_FR2_FWA_Bn259-Core"                  # Rel-17: Core part: NR_FR2_FWA_Bn259
+      - "NR_FR2_FWA_Bn259-Perf"                  # Rel-17: Perf. part: NR_FR2_FWA_Bn259
+      - "NR_FR2_multiRX_DL"                      # Rel-18: Requirement for NR frequency range 2 (FR2) multi-Rx chain DL reception
+      - "NR_FR2_multiRX_DL-Core"                 # Rel-18: Core part: Requirement for NR frequency range 2 (FR2) multi-Rx chain DL reception
+      - "NR_FR2_multiRX_DL-Perf"                 # Rel-18: Perf. part: Requirement for NR frequency range 2 (FR2) multi-Rx chain DL reception
+      - "NR_HST"                                 # Rel-16: NR support for high speed train scenario
+      - "NR_HST-Core"                            # Rel-16: Core part: NR support for high speed train scenario
+      - "NR_HST-Perf"                            # Rel-16: Perf. part: NR support for high speed train scenario
+      - "NR_HST_FR1_enh"                         # Rel-17: Enhanced NR support for high speed train scenario for frequency range 1 (FR1)
+      - "NR_HST_FR1_enh-Core"                    # Rel-17: Core part: Enhanced NR support for high speed train scenario for FR1
+      - "NR_HST_FR1_enh-Perf"                    # Rel-17: Perf. part: Enhanced NR support for high speed train scenario for FR1
+      - "NR_HST_FR2"                             # Rel-17: NR support for high speed train scenario in frequency range 2 (FR2)
+      - "NR_HST_FR2-Core"                        # Rel-17: Core part: NR support for high speed train scenario in FR2
+      - "NR_HST_FR2-Perf"                        # Rel-17: Perf. Part: NR support for high speed train scenario in FR2
+      - "NR_HST_FR2_enh"                         # Rel-18: Enhanced NR support for high speed train scenario in frequency range 2 (FR2)
+      - "NR_HST_FR2_enh-Core"                    # Rel-18: Core part: Enhanced NR support for high speed train scenario in frequency range 2 (FR2)
+      - "NR_HST_FR2_enh-Perf"                    # Rel-18: Perf. part: Enhanced NR support for high speed train scenario in frequency range 2 (FR2)
+      - "NR_IAB"                                 # Rel-16: Integrated access and backhaul for NR
+      - "NR_IAB-Core"                            # Rel-16: Core part: NR_IAB
+      - "NR_IAB-Perf"                            # Rel-16: Perf. Part: NR_IAB
+      - "NR_IAB_enh"                             # Rel-17: Enhancements to Integrated Access and Backhaul (IAB) for NR
+      - "NR_IAB_enh-Core"                        # Rel-17: Core part: Enhancements to IAB for NR
+      - "NR_IAB_enh-Perf"                        # Rel-17: Perf. part: Enhancements to IAB for NR
+      - "NR_IDC_enh"                             # Rel-18: In-Device Co-existence (IDC) enhancements for NR and MR-DC
+      - "NR_IDC_enh-Core"                        # Rel-18: Core part: In-Device Co-existence (IDC) enhancements for NR and MR-DC
+      - "NR_IIOT"                                # Rel-16: Support of NR Industrial Internet of Things (IoT)
+      - "NR_IIOT-Core"                           # Rel-16: Core part: Support of NR Industrial Internet of Things (IoT)
+      - "NR_IIOT_URLLC_enh"                      # Rel-17: Enhanced Industrial Internet of Things (IoT) and ultra-reliable and low latency communicatio
+      - "NR_IIOT_URLLC_enh-Core"                 # Rel-17: Core part: Enhanced IoT and URLLC support for NR
+      - "NR_IIOT_URLLC_enh-Perf"                 # Rel-17: Perf. Part: Enhanced IoT and URLLC support for NR
+      - "NR_intra_HPUE_R17"                      # Rel-17: High power UE for NR TDD intra-band Carrier Aggregation in frequency range FR1
+      - "NR_intra_HPUE_R17-Core"                 # Rel-17: Core part: NR_intra_HPUE_R17
+      - "NR_intra_HPUE_R17-Perf"                 # Rel-17: Perf. Part: NR_intra_HPUE_R17
+      - "NR_L1enh_URLLC"                         # Rel-16: Physical Layer Enhancements for NR Ultra-Reliable and Low Latency Communication (URLLC)
+      - "NR_L1enh_URLLC-Core"                    # Rel-16: Core part: Physical Layer Enhancements for NR Ultra-Reliable and Low Latency Communication (
+      - "NR_L1enh_URLLC-Perf"                    # Rel-16: Perf. part: Physical Layer Enhancements for NR Ultra-Reliable and Low Latency Communication 
+      - "NR_lic_bands_BW_R17-UEConTest"          # Rel-17: UE Conformance - New Rel-17 NR licensed bands and extension of existing NR bands
+      - "NR_LTE_EMC_enh"                         # Rel-18: BS/UE EMC enhancements for NR and LTE
+      - "NR_LTE_EMC_enh-Core"                    # Rel-18: Core part: BS/UE EMC enhancements for NR and LTE
+      - "NR_LTE_EMC_enh-Perf"                    # Rel-18: Perf. part: BS/UE EMC enhancements for NR and LTE
+      - "NR_LTE_V2X_PC5_combos"                  # Rel-17: Band combinations for concurrent operation of NR/LTE Uu bands/band combinations and one NR/L
+      - "NR_LTE_V2X_PC5_combos-Core"             # Rel-17: Core part: NR_LTE_V2X_PC5_combos
+      - "NR_LTE_V2X_PC5_combos-Perf"             # Rel-17: Perf. part: NR_LTE_V2X_PC5_combos
+      - "NR_LTE_V2X_PC5_combos_R18"              # Rel-18: Rel-18 band combinations for concurrent operation of NR/LTE Uu bands/band combinations and o
+      - "NR_LTE_V2X_PC5_combos_R18-Core"         # Rel-18: Core part: Rel-18 band combinations for concurrent operation of NR/LTE Uu bands/band combina
+      - "NR_LTE_V2X_PC5_combos_R18-Perf"         # Rel-18: Perf. part: Rel-18 band combinations for concurrent operation of NR/LTE Uu bands/band combin
+      - "NR_MBS"                                 # Rel-17: NR multicast and broadcast services
+      - "NR_MBS-Core"                            # Rel-17: Core part: NR multicast and broadcast services
+      - "NR_MBS_enh"                             # Rel-18: Enhancements of NR Multicast and Broadcast Services
+      - "NR_MBS_enh-Core"                        # Rel-18: Core part: Enhancements of NR Multicast and Broadcast Services
+      - "NR_MC_enh"                              # Rel-18: Multi-carrier enhancements for NR
+      - "NR_MC_enh-Core"                         # Rel-18: Core part: Multi-carrier enhancements for NR
+      - "NR_MC_enh-Perf"                         # Rel-18: Perf. part: Multi-carrier enhancements for NR
+      - "NR_MG_enh"                              # Rel-17: NR measurement gap enhancements
+      - "NR_MG_enh-Core"                         # Rel-17: Core part: NR and MR-DC measurement gap enhancements
+      - "NR_MG_enh-Perf"                         # Rel-17: Perf. part: NR and MR-DC measurement gap enhancements
+      - "NR_MG_enh-UEConTest"                    # Rel-18: UE Conformance - NR and MR-DC measurement gap enhancements
+      - "NR_MG_enh2"                             # Rel-18: Further enhancements on NR and MR-DC measurement gaps and measurements without gaps
+      - "NR_MG_enh2-Core"                        # Rel-18: Core part: Further enhancements on NR and MR-DC measurement gaps and measurements without ga
+      - "NR_MG_enh2-Perf"                        # Rel-18: Perf. part: Further enhancements on NR and MR-DC measurement gaps and measurements without g
+      - "NR_MIMO_evo_DL_UL"                      # Rel-18: NR MIMO evolution for downlink and uplink
+      - "NR_MIMO_evo_DL_UL-Core"                 # Rel-18: Core part: NR MIMO evolution for downlink and uplink
+      - "NR_MIMO_evo_DL_UL-Perf"                 # Rel-18: Perf. part: NR MIMO evolution for downlink and uplink
+      - "NR_MIMO_OTA"                            # Rel-17: Multiple Input Multiple Output (MIMO) Over-the-Air (OTA) requirements for NR UEs
+      - "NR_MIMO_OTA-Core"                       # Rel-17: Core part: NR_MIMO_OTA
+      - "NR_MIMO_OTA-Perf"                       # Rel-17: Perf. Part: NR_MIMO_OTA
+      - "NR_MIMO_OTA_enh"                        # Rel-18: Enhancement of Multiple Input Multiple Output (MIMO) Over-the-Air (OTA) requirement for NR U
+      - "NR_MIMO_OTA_enh-Core"                   # Rel-18: Core part: Enhancement of Multiple Input Multiple Output (MIMO) Over-the-Air (OTA) requireme
+      - "NR_MIMO_OTA_enh-Perf"                   # Rel-18: Perf. part: Enhancement of Multiple Input Multiple Output (MIMO) Over-the-Air (OTA) requirem
+      - "NR_Mob_enh"                             # Rel-16: NR mobility enhancements
+      - "NR_Mob_enh-Core"                        # Rel-16: Core part: NR mobility enhancements
+      - "NR_Mob_enh-Perf"                        # Rel-16: Perf. part: NR mobility enhancements
+      - "NR_Mob_enh2"                            # Rel-18: Further NR mobility enhancements
+      - "NR_Mob_enh2-Core"                       # Rel-18: Core part: Further NR mobility enhancements
+      - "NR_Mob_enh2-Perf"                       # Rel-18: Perf. part: Further NR mobility enhancements
+      - "NR_mobile_IAB"                          # Rel-18: Mobile IAB (Integrated Access and Backhaul) for NR
+      - "NR_mobile_IAB-Core"                     # Rel-18: Core part: Mobile IAB (Integrated Access and Backhaul) for NR
+      - "NR_mobile_IAB-Perf"                     # Rel-18: Perf. part: Mobile IAB (Integrated Access and Backhaul) for NR
+      - "NR_MT_SDT"                              # Rel-18: Mobile Terminated-Small Data Transmission (MT-SDT) for NR
+      - "NR_MT_SDT-Core"                         # Rel-18: Core part: Mobile Terminated-Small Data Transmission (MT-SDT) for NR
+      - "NR_n13"                                 # Rel-17: Introduction of NR band n13
+      - "NR_n13-Core"                            # Rel-17: Core part: Introduction of NR band n13
+      - "NR_n13-Perf"                            # Rel-17: Perf. part: Introduction of NR band n13
+      - "NR_n14"                                 # Rel-16: Introduction of NR band n14
+      - "NR_n14-Core"                            # Rel-16: Core part: Introduction of NR band n14
+      - "NR_n14-Perf"                            # Rel-16: Perf. part: Introduction of NR band n14
+      - "NR_n18"                                 # Rel-16: Introduction of NR band n18
+      - "NR_n18-Core"                            # Rel-16: Core part: Introduction of NR band n18
+      - "NR_n18-Perf"                            # Rel-16: Perf. part: Introduction of NR band n18
+      - "NR_n1_BW"                               # Rel-16: Addition of wider channel bandwidth in NR band n1
+      - "NR_n1_BW-Core"                          # Rel-16: Core part: Addition of wider channel bandwidth in NR band n1
+      - "NR_n1_BW-Perf"                          # Rel-16: Perf. part: Addition of wider channel bandwidth in NR band n1
+      - "NR_n259"                                # Rel-16: Introduction of NR band n259
+      - "NR_n259-Core"                           # Rel-16: Core part: Introduction of NR band n259
+      - "NR_n259-Perf"                           # Rel-16: Perf. part: Introduction of NR band n259
+      - "NR_n29"                                 # Rel-16: Introduction of NR supplementary DL band n29
+      - "NR_n29-Core"                            # Rel-16: Core part: Introduction of NR supplementary DL band n29
+      - "NR_n29-Perf"                            # Rel-16: Perf. part: Introduction of NR supplementary DL band n29
+      - "NR_n30"                                 # Rel-16: Introduction of NR band n30
+      - "NR_n30-Core"                            # Rel-16: Core part: Introduction of NR band n30
+      - "NR_n30-Perf"                            # Rel-16: Perf. part: Introduction of NR band n30
+      - "NR_n38_BW"                              # Rel-16: Addition of wider channel bandwidth in NR band n38
+      - "NR_n38_BW-Core"                         # Rel-16: Core part: Addition of wider channel bandwidth in NR band n38
+      - "NR_n38_BW-Perf"                         # Rel-16: Perf. part: Addition of wider channel bandwidth in NR band n38
+      - "NR_n41_BW"                              # Rel-16: Addition of 30MHz channel bandwidth for NR band n41
+      - "NR_n41_BW-Core"                         # Rel-16: Core part: Addition of 30MHz channel bandwidth for NR band n41
+      - "NR_n41_BW-Perf"                         # Rel-16: Perf. part: Addition of 30MHz channel bandwidth for NR band n41
+      - "NR_n41_LTE_41_coex"                     # Rel-16: LTE/NR spectrum sharing in Band 41/n41 frequency range
+      - "NR_n41_LTE_41_coex-Core"                # Rel-16: Core part: LTE/NR spectrum sharing in Band 41/n41 frequency range
+      - "NR_n48"                                 # Rel-16: Introduction of NR band n48
+      - "NR_n48-Core"                            # Rel-16: Core part: Introduction of NR band n48
+      - "NR_n48-Perf"                            # Rel-16: Perf. part: Introduction of NR band n48
+      - "NR_n48_LTE_48_coex"                     # Rel-16: LTE/NR spectrum sharing in band 48/n48 frequency range
+      - "NR_n50_BW"                              # Rel-16: Adding wider channel bandwidths in NR band n50
+      - "NR_n50_BW-Core"                         # Rel-16: Core part: Adding wider channel bandwidths in NR band n50
+      - "NR_n67"                                 # Rel-17: Introduction of NR band n67
+      - "NR_n67-Core"                            # Rel-17: Core part: Introduction of NR band n67
+      - "NR_n67-Perf"                            # Rel-17: Perf. Part: Introduction of NR band n67
+      - "NR_n77_n78_BW"                          # Rel-16: Addition of channel bandwidths in Band n77 and n78
+      - "NR_n77_n78_BW-Core"                     # Rel-16: Core part: Addition of channel bandwidths in Band n77 and n78
+      - "NR_n7_BW"                               # Rel-16: Adding wider channel bandwidths in NR band n7
+      - "NR_n7_BW-Core"                          # Rel-16: Core part: Adding wider channel bandwidths in NR band n7
+      - "NR_n85"                                 # Rel-17: Introduction of NR band n85
+      - "NR_n85-Core"                            # Rel-17: Core part: Introduction of NR band n85
+      - "NR_n85-Perf"                            # Rel-17: Perf. part: Introduction of NR band n85
+      - "NR_netcon_repeater"                     # Rel-18: NR network-controlled repeaters
+      - "NR_netcon_repeater-Core"                # Rel-18: Core part: NR network-controlled repeaters
+      - "NR_netcon_repeater-Perf"                # Rel-18: Perf. part: NR network-controlled repeaters
+      - "NR_newRAT"                              # Rel-15: New Radio Access Technology
+      - "NR_NTN_enh"                             # Rel-18: NR NTN (Non-Terrestrial Networks) enhancements
+      - "NR_NTN_enh-Core"                        # Rel-18: Core part: NR NTN (Non-Terrestrial Networks) enhancements
+      - "NR_NTN_enh-Perf"                        # Rel-18: Perf. part: NR NTN (Non-Terrestrial Networks) enhancements
+      - "NR_NTN_LSband"                          # Rel-18: Introduction of the satellite L-/S-band for NR
+      - "NR_NTN_LSband-Core"                     # Rel-18: Core part: Introduction of the satellite L-/S-band for NR
+      - "NR_NTN_LSband-Perf"                     # Rel-18: Perf. part: Introduction of the satellite L-/S-band for NR
+      - "NR_NTN_solutions"                       # Rel-17: Solutions for NR to support non-terrestrial networks (NTN)
+      - "NR_NTN_solutions-Core"                  # Rel-17: Core part: Solutions for NR for NTN
+      - "NR_NTN_solutions-Perf"                  # Rel-17: Perf. Part: Solutions for NR for NTN
+      - "NR_PC2_CA_R17_2BDL_2BUL"                # Rel-17: Rel-17 High power UE for NR inter-band Carrier Aggregation with 2 bands downlink and x bands
+      - "NR_PC2_CA_R17_2BDL_2BUL-Core"           # Rel-17: Core part: NR_PC2_CA_R17_2BDL_2BUL
+      - "NR_PC2_CA_R17_2BDL_2BUL-Perf"           # Rel-17: Perf. part: NR_PC2_CA_R17_2BDL_2BUL
+      - "NR_PC2_CA_R17_2BDL_2BUL-UEConTest"      # Rel-17: UE Conformance - Rel-17 High power UE for NR inter-band Carrier Aggregation with 2 bands dow
+      - "NR_PC2_UE_FDD"                          # Rel-17: High power UE (power class 2) for one NR FDD band
+      - "NR_PC2_UE_FDD-Core"                     # Rel-17: Core part: High power UE (power class 2) for one NR FDD band
+      - "NR_PC2_UE_FDD-Perf"                     # Rel-17: Perf. part: High power UE (power class 2) for one NR FDD band
+      - "NR_perf_enh"                            # Rel-16: NR performance requirement enhancement
+      - "NR_perf_enh-Perf"                       # Rel-16: Perf. part: NR performance requirement enhancement
+      - "NR_pos"                                 # Rel-16: NR positioning support
+      - "NR_pos-Core"                            # Rel-16: Core part: NR positioning support
+      - "NR_pos-Perf"                            # Rel-16: Perf. part: NR positioning support
+      - "NR_pos_enh"                             # Rel-17: RAN aspects of NR positioning enhancements
+      - "NR_pos_enh-Core"                        # Rel-17: Core part: NR positioning enhancements
+      - "NR_pos_enh-Perf"                        # Rel-17: Perf. part: NR positioning enhancements
+      - "NR_pos_enh2"                            # Rel-18: Expanded and improved NR positioning
+      - "NR_pos_enh2-Core"                       # Rel-18: Core part: Expanded and improved NR positioning
+      - "NR_pos_enh2-Perf"                       # Rel-18: Perf. part: Expanded and improved NR positioning
+      - "NR_QoE"                                 # Rel-17: NR QoE management and optimizations for diverse services
+      - "NR_QoE-Core"                            # Rel-17: Core part: NR QoE management and optimizations for diverse services
+      - "NR_QoE_enh"                             # Rel-18: Enhancement on NR QoE management and optimizations for diverse services
+      - "NR_QoE_enh-Core"                        # Rel-18: Core part: Enhancement on NR QoE management and optimizations for diverse services
+      - "NR_RAIL_EU_1900MHz_TDD"                 # Rel-17: Introduction of 1900MHz NR TDD band for Europe for Rail Mobile Radio (RMR)
+      - "NR_RAIL_EU_1900MHz_TDD-Core"            # Rel-17: Core part: NR_RAIL_EU_1900MHz_TDD
+      - "NR_RAIL_EU_1900MHz_TDD-Perf"            # Rel-17: Perf. part: NR_RAIL_EU_1900MHz_TDD
+      - "NR_RAIL_EU_900MHz"                      # Rel-17: Introduction of 900MHz NR band for Europe for Rail Mobile Radio (RMR)
+      - "NR_RAIL_EU_900MHz-Core"                 # Rel-17: Core part: NR_RAIL_EU_900MHz
+      - "NR_RAIL_EU_900MHz-Perf"                 # Rel-17: Perf. part: NR_RAIL_EU_900MHz
+      - "NR_RAIL_HPUE_n100_n101"                 # Rel-18: High Power UE support for NR bands n100 and n101 for Rail Mobile Radio (RMR) in Europe
+      - "NR_RAIL_HPUE_n100_n101-Core"            # Rel-18: Core part: High Power UE support for NR bands n100 and n101 for Rail Mobile Radio (RMR) in E
+      - "NR_redcap"                              # Rel-17: Support of reduced capability NR devices
+      - "NR_redcap-Core"                         # Rel-17: Core part: NR_redcap
+      - "NR_redcap-Perf"                         # Rel-17: Perf. part: NR_redcap
+      - "NR_redcap_enh"                          # Rel-18: Enhanced support of reduced capability NR devices
+      - "NR_redcap_enh-Core"                     # Rel-18: Core part: Enhanced support of reduced capability NR devices
+      - "NR_redcap_enh-Perf"                     # Rel-18: Perf. part: Enhanced support of reduced capability NR devices
+      - "NR_REDCAP_Ph2"                          # Rel-18: NR RedCap UE with long eDRX for RRC_INACTIVE State
+      - "NR_repeaters"                           # Rel-17: NR repeaters
+      - "NR_repeaters-Core"                      # Rel-17: Core part: NR repeaters
+      - "NR_repeaters-Perf"                      # Rel-17: Perf. part: NR repeaters
+      - "NR_RF_FR1"                              # Rel-16: RF requirements for NR frequency range 1 (FR1)
+      - "NR_RF_FR1-Core"                         # Rel-16: Core part: RF requirements for NR frequency range 1 (FR1)
+      - "NR_RF_FR1-Perf"                         # Rel-16: Perf. part: RF requirements for NR frequency range 1 (FR1)
+      - "NR_RF_FR1_enh"                          # Rel-17: RF requirements enhancement for NR frequency range 1 (FR1)
+      - "NR_RF_FR1_enh-Core"                     # Rel-17: Core part: RF requirements enhancement for NR FR1
+      - "NR_RF_FR1_enh-Perf"                     # Rel-17: Perf. part: RF requirements enhancement for NR FR1
+      - "NR_RF_FR2_req_enh"                      # Rel-16: NR RF requirement enhancements for frequency range 2 (FR2)
+      - "NR_RF_FR2_req_enh-Core"                 # Rel-16: Core part: NR RF requirement enhancements for frequency range 2 (FR2)
+      - "NR_RF_FR2_req_enh2"                     # Rel-17: Further enhancements of NR RF requirements for frequency range 2 (FR2)
+      - "NR_RF_FR2_req_enh2-Core"                # Rel-17: Core part: NR_RF_FR2_req_enh2
+      - "NR_RF_FR2_req_enh2-Perf"                # Rel-17: Perf. part: NR_RF_FR2_req_enh2
+      - "NR_RF_FR2_req_Ph3"                      # Rel-18: NR RF requirements enhancement for frequency range 2 (FR2), Phase 3
+      - "NR_RF_FR2_req_Ph3-Core"                 # Rel-18: Core part: NR RF requirements enhancement for frequency range 2 (FR2), Phase 3
+      - "NR_RF_FR2_req_Ph3-Perf"                 # Rel-18: Perf. part: NR RF requirements enhancement for frequency range 2 (FR2), Phase 3
+      - "NR_RF_TxD"                              # Rel-17: UE RF requirements for Transparent Tx Diversity (TxD) for NR
+      - "NR_RF_TxD-Core"                         # Rel-17: Core part: UE RF requirements for Transparent Tx Diversity (TxD) for NR
+      - "NR_RF_TxD-Perf"                         # Rel-17: Perf. part: UE RF requirements for Transparent Tx Diversity (TxD) for NR
+      - "NR_RRM_enh"                             # Rel-16: NR RRM enhancement
+      - "NR_RRM_enh-Core"                        # Rel-16: Core part: NR RRM enhancement
+      - "NR_RRM_enh-Perf"                        # Rel-16: Perf. part: NR RRM enhancement
+      - "NR_RRM_enh2"                            # Rel-17: NR RRM further enhancement
+      - "NR_RRM_enh2-Core"                       # Rel-17: Core part: Further RRM enhancement for NR and MR-DC
+      - "NR_RRM_enh2-Perf"                       # Rel-17: Perf. part: Further RRM enhancement for NR and MR-DC
+      - "NR_RRM_enh3"                            # Rel-18: Even Further RRM enhancement for NR and MR-DC
+      - "NR_RRM_enh3-Core"                       # Rel-18: Core part: Even Further RRM enhancement for NR and MR-DC
+      - "NR_RRM_enh3-Perf"                       # Rel-18: Perf. part: Even Further RRM enhancement for NR and MR-DC
+      - "NR_SAR_PC2_interB_SUL_2BUL"             # Rel-17: SAR schemes for UE power class 2 (PC2) for NR inter-band Carrier Aggregation and supplementa
+      - "NR_SAR_PC2_interB_SUL_2BUL-Core"        # Rel-17: Core part: NR_SAR_PC2_interB_SUL_2BUL
+      - "NR_SAR_PC2_interB_SUL_2BUL-Perf"        # Rel-17: Perf. Part: NR_SAR_PC2_interB_SUL_2BUL
+      - "NR_SAR_PC2_interB_SUL_2BUL-UEConTest"   # Rel-17: UE Conformance - SAR schemes for UE power class 2 (PC2) for NR inter-band Carrier Aggregatio
+      - "NR_SL_enh"                              # Rel-17: NR Sidelink enhancement
+      - "NR_SL_enh-Core"                         # Rel-17: Core part: NR Sidelink enhancement
+      - "NR_SL_enh-Perf"                         # Rel-17: Perf. part: NR Sidelink enhancement
+      - "NR_SL_enh2"                             # Rel-18: NR sidelink evolution
+      - "NR_SL_enh2-Core"                        # Rel-18: Core part: NR sidelink evolution
+      - "NR_SL_enh2-Perf"                        # Rel-18: Perf. part: NR sidelink evolution
+      - "NR_SL_relay"                            # Rel-17: NR Sidelink Relay
+      - "NR_SL_relay-Core"                       # Rel-17: Core part: NR Sidelink Relay
+      - "NR_SL_relay-Perf"                       # Rel-17: Perf. part: NR Sidelink Relay
+      - "NR_SL_relay-UEConTest"                  # Rel-18: UE Conformance - NR Sidelink Relay
+      - "NR_SL_relay_enh"                        # Rel-18: NR sidelink relay enhancements
+      - "NR_SL_relay_enh-Core"                   # Rel-18: Core part: NR sidelink relay enhancements
+      - "NR_SL_relay_enh-Perf"                   # Rel-18: Perf. part: NR sidelink relay enhancements
+      - "NR_slice"                               # Rel-17: Enhancement of RAN slicing for NR
+      - "NR_slice-Core"                          # Rel-17: Core part: Enhancement of RAN slicing for NR
+      - "NR_SmallData_INACTIVE"                  # Rel-17: NR small data transmissions in INACTIVE state
+      - "NR_SmallData_INACTIVE-Core"             # Rel-17: Core part: NR small data transmissions in INACTIVE state
+      - "NR_SmallData_INACTIVE-Perf"             # Rel-17: Perf. part: NR small data transmissions in INACTIVE state
+      - "NR_SON_MDT"                             # Rel-16: SON (Self-Organising Networks) and MDT (Minimization of Drive Tests) support for NR
+      - "NR_SON_MDT-Core"                        # Rel-16: Core part: SON (Self-Organising Networks) and MDT (Minimization of Drive Tests) support for 
+      - "NR_SUL_band_1880_1920MHz"               # Rel-17: Introduction of NR supplemental uplink (SUL) band 1880-1920MHz
+      - "NR_SUL_band_1880_1920MHz-Core"          # Rel-17: Core part: NR_SUL_band_1880_1920MHz
+      - "NR_SUL_band_1880_1920MHz-Perf"          # Rel-17: Perf. part: NR_SUL_band_1880_1920MHz
+      - "NR_SUL_band_2300_2400MHz"               # Rel-17: Introduction of NR supplemental uplink (SUL) band 2300-2400MHz
+      - "NR_SUL_band_2300_2400MHz-Core"          # Rel-17: Core part: NR_SUL_band_2300_2400MHz
+      - "NR_SUL_band_2300_2400MHz-Perf"          # Rel-17: Perf. part: NR_SUL_band_2300_2400MHz
+      - "NR_SUL_combos_R16"                      # Rel-16: Band combinations for SA NR supplementary uplink (SUL), NSA NR SUL, NSA NR SUL with UL shari
+      - "NR_SUL_combos_R16-Core"                 # Rel-16: Core part: Band combinations for SA NR supplementary uplink (SUL), NSA NR SUL, NSA NR SUL wi
+      - "NR_SUL_combos_R16-Perf"                 # Rel-16: Perf. part: Band combinations for SA NR supplementary uplink (SUL), NSA NR SUL, NSA NR SUL w
+      - "NR_SUL_combos_R17"                      # Rel-17: band combinations for SA NR supplementary uplink (SUL), NSA NR SUL, NSA NR SUL with UL shari
+      - "NR_SUL_combos_R17-Core"                 # Rel-17: Core part: NR_SUL_combos_R17
+      - "NR_SUL_combos_R17-Perf"                 # Rel-17: Perf. part: NR_SUL_combos_R17
+      - "NR_SUL_combos_R18"                      # Rel-18: Rel-18 single SUL band combinations for SA NR supplementary uplink (SUL), NSA NR SUL, NSA NR
+      - "NR_SUL_combos_R18-Core"                 # Rel-18: Core part: Rel-18 single SUL band combinations for SA NR supplementary uplink (SUL), NSA NR 
+      - "NR_SUL_combos_R18-Perf"                 # Rel-18: Perf. Part: Rel-18 single SUL band combinations for SA NR supplementary uplink (SUL), NSA NR
+      - "NR_SUL_UL_n24"                          # Rel-17: Introduction of 1.6 GHz NR supplemental uplink (SUL) band with same uplink frequency range o
+      - "NR_SUL_UL_n24-Core"                     # Rel-17: Core part: NR_SUL_UL_n24
+      - "NR_SUL_UL_n24-Perf"                     # Rel-17: Perf. part: NR_SUL_UL_n24
+      - "NR_SUL_UL_n5"                           # Rel-16: Introduction of an NR SUL (supplemental uplink) band with same uplink frequency range as NR 
+      - "NR_SUL_UL_n5-Core"                      # Rel-16: Core part: Introduction of an NR SUL (supplemental uplink) band with same uplink frequency r
+      - "NR_SUL_UL_n5-Perf"                      # Rel-16: Perf. part: Introduction of an NR SUL (supplemental uplink) band with same uplink frequency 
+      - "NR_TDD_n54"                             # Rel-18: Introduction of NR TDD band in 1670-1675 MHz (n54)
+      - "NR_TDD_n54-Core"                        # Rel-18: Core part: Introduction of NR TDD band in 1670-1675 MHz (n54)
+      - "NR_TDD_n54-Perf"                        # Rel-18: Perf. part: Introduction of NR TDD band in 1670-1675 MHz (n54)
+      - "NR_UAV"                                 # Rel-18: NR support for UAV (Uncrewed Aerial Vehicles)
+      - "NR_UAV-Core"                            # Rel-18: Core part: NR support for UAV (Uncrewed Aerial Vehicles)
+      - "NR_UDC"                                 # Rel-17: NR Uplink Data Compression (UDC)
+      - "NR_UDC-Core"                            # Rel-17: Core part: NR_UDC
+      - "NR_UE_PC1_5_n79"                        # Rel-17: High power UE (power class 1.5) for NR band n79
+      - "NR_UE_PC1_5_n79-Core"                   # Rel-17: Core part: NR_UE_PC1_5_n79
+      - "NR_UE_PC1_5_n79-Perf"                   # Rel-17: Perf. part: NR_UE_PC1_5_n79
+      - "NR_UE_PC1_5_n79-UEConTest"              # Rel-17: UE Conformance - High power UE (power class 1.5) for NR band n79
+      - "NR_UE_PC2_n34"                          # Rel-17: High power UE (power class 2) for NR band n34
+      - "NR_UE_PC2_n34-Core"                     # Rel-17: Core part: NR_UE_PC2_n34
+      - "NR_UE_PC2_n34-Perf"                     # Rel-17: Perf. part: NR_UE_PC2_n34
+      - "NR_UE_PC2_n34-UEConTest"                # Rel-17: UE Conformance - High power UE (power class 2) for NR band n34
+      - "NR_UE_PC2_n39"                          # Rel-17: High power UE (power class 2) for NR band n39
+      - "NR_UE_PC2_n39-Core"                     # Rel-17: Core part: NR_UE_PC2_n39
+      - "NR_UE_PC2_n39-Perf"                     # Rel-17: Perf. part: NR_UE_PC2_n39
+      - "NR_UE_PC2_n39-UEConTest"                # Rel-17: UE Conformance - High power UE (power class 2) for NR band n39
+      - "NR_UE_PC2_R17_CADC_SUL_xBDL_yBUL"       # Rel-17: Rel-17 Power Class 2 UE for NR inter-band CA with or without SUL configurations with x (16>=
+      - "NR_UE_PC2_R17_CADC_SUL_xBDL_yBUL-Core"  # Rel-17: Core part: NR_UE_PC2_R17_CADC_SUL_xBDL_yBUL
+      - "NR_UE_PC2_R17_CADC_SUL_xBDL_yBUL-Perf"  # Rel-17: Perf. part: NR_UE_PC2_R17_CADC_SUL_xBDL_yBUL
+      - "NR_UE_pow_sav"                          # Rel-16: UE Power Saving in NR
+      - "NR_UE_pow_sav-Core"                     # Rel-16: Core part: UE Power Saving in NR
+      - "NR_UE_pow_sav-Perf"                     # Rel-16: Perf. part: UE Power Saving in NR
+      - "NR_UE_pow_sav_enh"                      # Rel-17: UE power saving enhancements for NR
+      - "NR_UE_pow_sav_enh-Core"                 # Rel-17: Core part: UE power saving enhancements for NR
+      - "NR_UE_pow_sav_enh-Perf"                 # Rel-17: Perf. part: UE power saving enhancements for NR
+      - "NR_unlic"                               # Rel-16: NR-based access to unlicensed spectrum
+      - "NR_unlic-Core"                          # Rel-16: Core part: NR-based access to unlicensed spectrum
+      - "NR_unlic-Perf"                          # Rel-16: Perf. part: NR-based access to unlicensed spectrum
+      - "NR_unlic_enh"                           # Rel-18: Enhancements of NR shared spectrum bands
+      - "NR_unlic_enh-Core"                      # Rel-18: Core part: Enhancements of NR shared spectrum bands
+      - "NR_unlic_enh-Perf"                      # Rel-18: Perf. part: Enhancements of NR shared spectrum bands
+      - "OAM_NTN"                                # Rel-18: Management Aspects of NTN
+      - "RACS-RAN"                               # Rel-16: Optimisations on UE radio capability signalling – NR/E-UTRA Aspects
+      - "RACS-RAN-Core"                          # Rel-16: Core part: Optimisations on UE radio capability signalling – NR/E-UTRA Aspects
+      - "Ranging_SL"                             # Rel-18: Stage 2 of Ranging_SL
+      - "SRVCC_NR_to_UMTS"                       # Rel-16: RAN aspects of 5G_SRVCC
+      - "SRVCC_NR_to_UMTS-Core"                  # Rel-16: Core part: Single Radio Voice Call Continuity from 5G to 3G
+      - "SRVCC_NR_to_UMTS-Perf"                  # Rel-16: Perf. part: Single Radio Voice Call Continuity from 5G to 3G
+      - "TRS_URLLC-NR"                           # Rel-18: NR Timing Resiliency and URLLC enhancements
+      - "TRS_URLLC-NR-Core"                      # Rel-18: Core part: NR Timing Resiliency and URLLC enhancements
+    5G_CORE:   # 5G core network (5GS architecture and CT stage 3, slicing, edge, NPN, ...): 162 codes
+      - "5G_AIS"                                 # Rel-17: 5G System Enhancement for Advanced Interactive Services
+      - "5G_CIoT"                                # Rel-16: Cellular IoT support and evolution for the 5G System
+      - "5G_CIoT_CH"                             # Rel-17: Charging enhancements for 5G CIoT
+      - "5G_eLCS"                                # Rel-16: Enhancement to the 5GC LoCation Services
+      - "5G_eLCS_ph2"                            # Rel-17: Enhancement to the 5GC LoCation Services-Phase 2
+      - "5G_eLCS_Ph3"                            # Rel-18: 5GC LoCation Services - Phase 3
+      - "5G_HYPOS"                               # Rel-16: Stage 1 of 5G_HYPOS - 5G positioning services
+      - "5G_ProSe"                               # Rel-17: Proximity based Services in 5GS
+      - "5G_ProSe_Ph2"                           # Rel-18: Proximity-based Services in 5GS Phase 2
+      - "5G_RTP"                                 # Rel-18: Real-time Transport Protocol Configurations
+      - "5G_SLICE_ePA"                           # Rel-16: Enhancement of performance assurance for 5G networks including network slicing
+      - "5G_SLICE_ePA-KPI"                       # Rel-16: KPI reporting
+      - "5G_SRVCC"                               # Rel-16: Single radio voice continuity from 5GS to 3G
+      - "5G_URLLC"                               # Rel-16: Enhancement of URLLC support in the 5G Core network
+      - "5GDMS"                                  # Rel-16: Discovery of management services in 5G
+      - "5GFLS"                                  # Rel-18: 5G-enabled fused location service capability exposure
+      - "5GIEPC_CH"                              # Rel-16: Charging Enhancement of 5GC interworking with EPC
+      - "5GLAN"                                  # Rel-16: LAN support in 5G
+      - "5GLAN_Mgt"                              # Rel-18: Management Aspect of 5GLAN
+      - "5GMARCH"                                # Rel-17: Application Architecture for MSGin5G Service
+      - "5GMARCH_Ph2"                            # Rel-18: Message Service within the 5G system (MSGin5G) Phase 2
+      - "5GMDT_Ph2"                              # Rel-18: Management of Trace/MDT phase 2
+      - "5GMNC"                                  # Rel-16: 5G Management capabilities
+      - "5GProtoc16"                             # Rel-16: Stage-3 5GS NAS protocol development
+      - "5GProtoc16-non3GPP"                     # Rel-16: Stage-3 5GS NAS protocol development for support for non-3GPP accesses
+      - "5GProtoc17"                             # Rel-17: Stage-3 5GS NAS protocol development 17
+      - "5GProtoc17-non3GPP"                     # Rel-17: Stage-3 5GS NAS protocol development 17 non-IETF aspects
+      - "5GProtoc18"                             # Rel-18: Stage-3 5GS NAS protocol development 18
+      - "5GProtoc18-non3GPP"                     # Rel-18: Stage-3 5GS NAS protocol development 18 non 3GPP aspects
+      - "5GS_Ph1"                                # Rel-15: Stage 2 of 5G System - Phase 1
+      - "5GS_Ph1-CT"                             # Rel-15: CT aspects of 5G System - Phase 1
+      - "5GS_Ph1-DCH"                            # Rel-15: Data Charging in 5G System Architecture Phase 1
+      - "5GS_Ph1-IMSo5G"                         # Rel-15: IMS impact due to 5GS IP-CAN
+      - "5GS_Ph1-SMSCH"                          # Rel-15: SMS Charging in 5G System Architecture Phase 1
+      - "5GS_Ph1_AMFCH"                          # Rel-16: Charging AMF in 5G System Architecture Phase 1
+      - "5GS_Ph1_IMSCH"                          # Rel-15: Charging for IMS over 5G System Architecture Phase 1
+      - "5GS_Ph1_NEFCH"                          # Rel-16: Network Exposure Charging in 5G System Architecture
+      - "5GS_Ph1_UEConTest"                      # Rel-15: UE Conformance Test Aspects - CT6 aspects of 5G System
+      - "5GS_S6b_Optional"                       # Rel-16: S6b Optional for ePDG connected to 5GS
+      - "5GSAT"                                  # Rel-16: Integration of Satellite Access in 5G
+      - "5GSAT_ARCH"                             # Rel-17: Integration of satellite components in the 5G architecture
+      - "5GSAT_ARCH-CT"                          # Rel-17: CT aspects of 5GC architecture for satellite networks
+      - "5GSAT_Ph2"                              # Rel-18: Satellite access Phase 2
+      - "5GSATB"                                 # Rel-18: 5G system with satellite backhaul
+      - "5GSIMSCH"                               # Rel-17: IMS Charging in 5G System Architecture
+      - "5GVSC"                                  # Rel-16: 5G Voice Service Continuity
+      - "5MBP3"                                  # Rel-17: 5G multicast and broadcast services
+      - "5MBS"                                   # Rel-17: Multicast-broadcast services in 5G
+      - "5MBS_Ph2"                               # Rel-18: 5G multicast-broadcast services Phase 2
+      - "5TRS"                                   # Rel-18: 5G Timing Resiliency System
+      - "5WWC"                                   # Rel-16: Wireless and Wireline Convergence for the 5G system architecture
+      - "5WWC_Ph2"                               # Rel-18: Support for Wireless and Wireline Convergence Phase 2
+      - "8K_TV_5G"                               # Rel-17: 8K Television over 5G
+      - "AIML_MT"                                # Rel-18: AI/ML model transfer in 5GS
+      - "AMP"                                    # Rel-18: 5G AM Policy
+      - "ATRAC"                                  # Rel-17: Asset Tracking for 5G
+      - "ATSSS"                                  # Rel-16: Access Traffic Steering, Switch and Splitting support in the 5G system architecture
+      - "ATSSS_Ph2"                              # Rel-17: Access Traffic Steering, Switch and Splitting support in the 5G system architecture; Phase 2
+      - "ATSSS_Ph3"                              # Rel-18: Access Traffic Steering, Switch and Splitting support in the 5G system architecture; Phase 3
+      - "BEPoP"                                  # Rel-17: Best Practice of Packet Forwarding Control Protocol (PFCP)
+      - "BRMNS"                                  # Rel-16: Business Role Models for Network Slicing
+      - "CHROAM"                                 # Rel-17: 5G Charging for Local breakout roaming of data connectivity
+      - "DetNet"                                 # Rel-18: Extensions to the TSC Framework to support DetNet
+      - "DI_5G"                                  # Rel-18: Data Integrity in 5GS
+      - "e_5GMDT"                                # Rel-17: Management of MDT enhancement in 5G
+      - "EASNS"                                  # Rel-18: Enhanced Access to and Support of Network Slice
+      - "EAV"                                    # Rel-17: 5G Enhancement for Uncrewed Aerial Vehicle (UAVs)
+      - "ECM"                                    # Rel-17: Edge Computing Management
+      - "eCPSOR_CON"                             # Rel-17: Enhancement for the 5G Control Plane Steering of Roaming for UE in Connected mode
+      - "EDGE_CH"                                # Rel-17: Charging aspects of Edge Computing
+      - "EDGE_Ph2"                               # Rel-18: (stage 2 of) Edge Computing Phase 2
+      - "EE5GPLUS"                               # Rel-17: Enhancements on EE for 5G networks
+      - "EE5GPLUS_Ph2"                           # Rel-18: Enhancements of EE for 5G Phase 2
+      - "EE_5G"                                  # Rel-16: Energy Efficiency of 5G
+      - "eECM"                                   # Rel-18: Enhanced Edge Computing Management
+      - "eEDGE_5GC"                              # Rel-17: Enhancement of support for Edge Computing in 5G Core network
+      - "EGTPUR"                                 # Rel-17: Enhancement on the GTP-U entity restart
+      - "EMA5SLA"                                # Rel-17: Enhancement on Management Aspects of 5G Service-Level Agreement
+      - "en5GPccSer"                             # Rel-16: Enhancement of 5G PCC related services
+      - "en5GPccSer17"                           # Rel-17: Enhancement of 5G PCC related services in Rel-17
+      - "eNA"                                    # Rel-16: Enablers for Network Automation for 5G
+      - "eNA_Ph2"                                # Rel-17: Enablers for Network Automation for 5G - phase 2
+      - "eNA_Ph3"                                # Rel-18: Enablers for Network Automation for 5G phase 3
+      - "eNetAE"                                 # Rel-18: Enhancement of Network Automation Enablers
+      - "eNETSLICE_PRO"                          # Rel-18: Network slice provisioning enhancement
+      - "eNPN"                                   # Rel-17: Enhanced support of Non-Public Networks
+      - "eNPN_CH"                                # Rel-18: Charging Aspects for Enhanced Support of Non-Public Networks
+      - "eNPN_Ph2"                               # Rel-18: Non-Public Networks Phase 2
+      - "eNS"                                    # Rel-16: Enhancement of Network Slicing
+      - "eNS_Ph2"                                # Rel-17: Enhancement of Network Slicing Phase 2
+      - "eNS_Ph3"                                # Rel-18: Network Slicing Phase 3
+      - "eNSAC"                                  # Rel-18: Enhancement of NSAC for maximum number of UEs with at least one PDU session/PDN connection
+      - "EoIPR"                                  # Rel-17: Enhancement of Inter-PLMN Roaming
+      - "ePM_KPI_5G"                             # Rel-17: Enhancements of 5G performance measurements and KPIs
+      - "EPS_URLLC"                              # Rel-15: EPC support for E-UTRAN Ultra Reliable Low Latency Communication
+      - "eSON_5G"                                # Rel-17: Enhancements of Self-Organizing Networks (SON) for 5G networks
+      - "ETSUN"                                  # Rel-16: Enhancing Topology of SMF and UPF in 5G Networks
+      - "eUEPO"                                  # Rel-18: Enhancement of 5G UE Policy
+      - "eV2XARC"                                # Rel-16: Architecture enhancements for 3GPP support of advanced V2X services
+      - "eV2XARC_Ph2"                            # Rel-17: Support of advanced V2X services - Phase 2
+      - "FLADN"                                  # Rel-17: Supporting Flexible Local Area Data Network
+      - "GBA_5G"                                 # Rel-17: Integration of Generic Bootstrapping Architecture (GBA) into 5GC
+      - "IESNPN"                                 # Rel-17: IMS emergency support for Stand-alone Non-Public Network (SNPN)
+      - "IIoT"                                   # Rel-17: Support of Enhanced Industrial IIoT
+      - "ING_5GS"                                # Rel-17: IMS voice service support and network usability guarantee for UE s E-UTRA capability disable
+      - "LTE_terr_bcast_bands_part2"             # Rel-18: New bands and bandwidth allocation for 5G terrestrial broadcast - part 2
+      - "MANS"                                   # Rel-17: Management Aspects of 5G Network Sharing
+      - "MANWDAF"                                # Rel-18: Management Aspects related to NWDAF
+      - "METHOGY"                                # Rel-16: Methodology for 5G management specifications
+      - "MINT"                                   # Rel-17: Support for Minimization of service Interruption
+      - "MPS_WLAN"                               # Rel-18: MPS when access to EPC/5GC is WLAN
+      - "MSGin5G"                                # Rel-16: Message Service Within the 5G System requirements
+      - "MUSIM"                                  # Rel-17: Support for Multi-USIM Devices
+      - "NETSLICE"                               # Rel-15: Management and orchestration of 5G networks and network slicing
+      - "NETSLICE_CH_Ph2"                        # Rel-18: Charging Aspects of Network Slicing Phase 2
+      - "NPM"                                    # Rel-17: Network policy managementfor 5G mobile networks
+      - "NPN_PWS"                                # Rel-17: NPN support of PWS
+      - "NSCALE"                                 # Rel-18: Network Slice Capability Exposure for Application Layer Enablement
+      - "NSRULE"                                 # Rel-18: Network slicing provisioning rules
+      - "NSSAA_CH"                               # Rel-18: Charging Aspects for Network Slice-Specific Authentication and Authorization (NSSAA)
+      - "OAM_NPN"                                # Rel-17: Management of non-public networks (NPN)
+      - "OAM_NPN_Ph2"                            # Rel-18: Management of non-public networks phase 2
+      - "PALS"                                   # Rel-18: 5G Networks Providing Access to Localized Services
+      - "PAP_CHAP"                               # Rel-17: PAP/CHAP protocols usage in 5GS
+      - "PDBDT"                                  # Rel-16: Policy delivery to UE for background data transfer
+      - "pfdManEnh"                              # Rel-17: Packet Flow Description (PFD) management enhancement
+      - "PIN"                                    # Rel-18: (Stage 2 of) Personal IoT Networks
+      - "PM_KPI_5G_Ph3"                          # Rel-18: 5G performance measurements and KPIs phase 3
+      - "QoS_MON"                                # Rel-16: QoS Monitoring
+      - "RACS"                                   # Rel-16: Optimisations on UE radio capability signalling
+      - "ReP_UDR"                                # Rel-17: Restoration of Profiles related to Unified Data Repository (UDR)
+      - "RPCPSET"                                # Rel-17: Restoration of PDN Connections in PGW-C/SMF Set
+      - "SFC"                                    # Rel-18: 5G System Enabler for Service Function Chaining
+      - "SFChain"                                # Rel-18: Support for Service Function Chaining
+      - "Shared_Data"                            # Rel-16: Shared Data Handling on Nudm and Nudr
+      - "ShDatID_H"                              # Rel-18: Enhancement of Shared Data ID and Handling
+      - "SINE_5G"                                # Rel-16: Signalling Improvements for Network Efficiency in 5GS
+      - "SMARTER"                                # Rel-15: (Stage 1 of 5G) New Services and Markets Technology Enablers
+      - "SMPC18"                                 # Rel-18: Rel-18 enhancements of session management policy control
+      - "SP-170958"                              # Rel-15: 5G Trace management
+      - "SP-180812"                              # Rel-15: Network Resource Model (NRM) for 5G networks and network slicing
+      - "SP-180814"                              # Rel-15: Assurance data and Performance Management for 5G networks and network slicing
+      - "SP-180816"                              # Rel-15: Management and orchestration of 5G networks and network slicing
+      - "SP-180817"                              # Rel-15: Fault Supervision for 5G networks and network slicing
+      - "SP-180818"                              # Rel-15: Provisioning of 5G networks and network slicing
+      - "SPOCUP"                                 # Rel-17: Start of Pause of Charging via User Plane
+      - "SUECR"                                  # Rel-18: Seamless UE context recovery
+      - "TEI17_DCAMP"                            # Rel-17: Dynamically Changing AM Policies in the 5GC
+      - "TEI17_GEM"                              # Rel-17: Dynamic management of group-based event monitoring
+      - "TEI17_IPU"                              # Rel-17: IP address pool information from Unified Data Manager (UDM)
+      - "TEI17_N3SLICE"                          # Rel-17: Support of different slices over different Non 3GPP access
+      - "TEI17_SE_RPS"                           # Rel-17: System enhancement for Redundant PDU Session
+      - "TEI17_SPSFAS"                           # Rel-17: Same PCF Selection For AMF and SMF
+      - "TEI18_ADEE"                             # Rel-18: TEI18 on Enhancement of Application Detection Event Exposure
+      - "TEI18_DCAMP_Ph2"                        # Rel-18: Dynamically Changing AM Policies in the 5GC Phase 2
+      - "TEI18_IPv6PD"                           # Rel-18: General Support of IPv6 Prefix Delegation in 5GS
+      - "TRS_URLLC"                              # Rel-18: Stage 2 of Timing Resiliency and URLLC enhancements
+      - "UAS_Ph2"                                # Rel-18: Further Architecture Enhancement for UAV and UAM
+      - "UEP18"                                  # Rel-18: Rel-18 Enhancements of UE Policy
+      - "Vertical_LAN"                           # Rel-16: 5GS Enhanced support of Vertical and LAN Services
+      - "VMR"                                    # Rel-18: Vehicle-Mounted Relays
+      - "xBDT"                                   # Rel-16: 5GS Transfer of Policies for Background Data Transfer
+    5G_SBI:   # 5G service based interfaces (SBA/SBI, northbound APIs, SBI-based charging): 18 codes
+      - "5G_eSBA"                                # Rel-16: Enhancements to the Service-Based 5G System Architecture
+      - "5GS_Ph1-SBI_CH"                         # Rel-15: Service Based Interface for 5G Charging
+      - "DIST_CH"                                # Rel-18: CHF Distributed Availability
+      - "eIMS5G_SBA"                             # Rel-16: SBA aspects of enhanced IMS to 5GC integration
+      - "eNAPIs"                                 # Rel-16: Enhancement of 3GPP Northbound APIs
+      - "eSBMA"                                  # Rel-18: Service based management architecture
+      - "eSMS_SBI"                               # Rel-18: Enhancements on Service-based support for SMS in 5GC
+      - "MMS_CH_SBI"                             # Rel-18: Multimedia Messaging Service Charging using service-based interface
+      - "NBI17"                                  # Rel-17: Rel-17 Enhancements of 3GPP Northbound Interfaces and Application Layer APIs
+      - "NBI18"                                  # Rel-18: Rel-18 Enhancements of 3GPP Northbound and Application Layer interfaces and APIs
+      - "NSA_SBMA"                               # Rel-17: Improved support for NSA in the service-based management architecture
+      - "OFSBI_CH"                               # Rel-16: Nchf Online and Offline charging services
+      - "SBIProtoc16"                            # Rel-16: Service Based Interface Protocol Improvements
+      - "SBIProtoc17"                            # Rel-17: Service Based Interface Protocol Improvements Release 17
+      - "SBIProtoc18"                            # Rel-18: Service Based Interface Protocol Improvements Release 18
+      - "SMS_SBI"                                # Rel-17: Service-based support for SMS in 5GC
+      - "TEI17_IMSGID"                           # Rel-17: IMS Optimization for HSS Group ID in an SBA environment
+      - "UPEAS"                                  # Rel-18: UPF enhancement for Exposure and SBA
+    5G_SECURITY:   # 5G security (SA3 work items for 5GS): 36 codes
+      - "5G_eSBA_Ph2"                            # Rel-18: Security Aspects of the 5G Service Based Architecture Phase 2
+      - "5G_URLLC_SEC"                           # Rel-16: Security of URLLC for 5GS
+      - "5GMARCH_Ph2_SEC"                        # Rel-18: Security aspects of MSGin5G Ph2
+      - "5GS_Ph1-SEC"                            # Rel-15: Security aspects of 5G System - Phase 1
+      - "5GS_UTRAN_SEC"                          # Rel-16: Security aspects of single radio voice continuity from 5GS to UTRAN
+      - "5WWC_Ph2_Sec"                           # Rel-18: Security aspects for 5WWC Phase 2
+      - "ACM_SBA"                                # Rel-18: Automated certificate management in SBA
+      - "AKMA"                                   # Rel-17: Authentication and key management for applications based on 3GPP credential in 5G
+      - "AKMA-CT"                                # Rel-17: CT aspects of AKMA
+      - "AKMA_GBA_DTLS"                          # Rel-18: IETF DTLS protocol profile for AKMA and GBA
+      - "AKMA_GBA_OSCORE"                        # Rel-18: IETF OSCORE protocol profiles for GBA and AKMA
+      - "AKMA_Ph2"                               # Rel-18: AKMA phase 2
+      - "AKMA_TLS"                               # Rel-17: AKMA TLS protocol profiles
+      - "BEST_5G"                                # Rel-17: Adapting BEST for use in 5G networks
+      - "eCryptPr"                               # Rel-17: Enhancements of 3GPP profiles for cryptographic algorithms and security protocols
+      - "eNA_Ph3_SEC"                            # Rel-18: Security aspects of enablers for Network Automation for 5G - phase 3
+      - "eNS2_SEC"                               # Rel-18: Enhanced security for Phase 2 network slicing
+      - "eSCAS_5G"                               # Rel-17: Security Assurance Specification for 5G (eSCAS_5G)
+      - "eUPIP_SEC"                              # Rel-17: Enhancements to User Plane Integrity Protection Support in 5GS
+      - "HN_Auth"                                # Rel-18: Security aspects of home network triggered primary authentication
+      - "IIoT_SEC"                               # Rel-17: Security for enhanced support of Industrial IoT
+      - "NSWO_5G"                                # Rel-17: Non-Seamless WLAN offload authentication in 5GS
+      - "SCAS_5G"                                # Rel-16: Security Assurance Specification for 5G
+      - "SCAS_5G_AAnF"                           # Rel-18: Security Assurance Specification for AKMA Anchor Function Function (AAnF)
+      - "SCAS_5G_IPUPS"                          # Rel-17: eSCAS_5Gfor Inter PLMN UP Security
+      - "SCAS_5G_MF"                             # Rel-18: Security Assurance Specification for Management Function (MnF)
+      - "SCAS_5G_N3IWF"                          # Rel-17: eSCAS_5G for Non-3GPP InterWorking Function
+      - "SCAS_5G_NSSAAF"                         # Rel-17: eSCAS_5G for Network Slice-Specific Authentication and Authorization Function (NSSAAF)
+      - "SCAS_5G_NWDAF"                          # Rel-17: eSCAS_5G for 5G NWDAF
+      - "SCAS_5G_PCF"                            # Rel-18: 5G Security Assurance Specification (SCAS) for the Policy Control Function (PCF)
+      - "SCAS_5G_Ph2"                            # Rel-18: Security Assurance Specification (SCAS) for 5G Rel-17 Features
+      - "SCAS_5G_SECOP"                          # Rel-17: eSCAS_5G for Service Communication Proxy
+      - "SCAS_5G_split_gNB"                      # Rel-18: SCAS for split-gNB product classes
+      - "SERP"                                   # Rel-18: Security Enhancement on RRCResumeRequest Message Protection
+      - "UC3S_SEC"                               # Rel-17: Security aspects on User Consent for 3GPP services
+      - "Vertical_LAN_SEC"                       # Rel-16: Security for Vertical_LAN
+
+  selections:
+    - tsg: SA
+      group: WG2                           # SA2 meetings 104 to 178: 84 meetings
+      meetings: [
+        "104", "105", "106", "107", "107E", "108", "109", "110", "111", "112", "113", "114", "115", "116",
+        "116BIS", "117", "118", "118BIS", "119", "120", "121", "122", "122BIS", "122E", "123", "124", "125",
+        "126", "127", "127BIS", "128", "128BIS", "129", "129BIS", "130", "131", "132", "133", "134", "135",
+        "136", "137", "137e", "138e", "139e", "140e", "141e", "142e", "143e", "144E", "145E", "146E", "147E",
+        "148E", "149E", "150E", "151E", "152E", "153E", "154", "155", "156E", "157", "158", "159", "160",
+        "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174",
+        "175", "176", "177", "178"
+      ]
+      # not included (no TDoc list on the server): TSGS2_138_Dubrovnik, TSGS2_140_Sophia_Antipolis
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+      work_items: ["5GSAT*"]               # satellite work items, incl. Rel-19 and later (were sample selections)
+
+    - tsg: SA
+      group: WG3                           # SA3 meetings 77 to 131: 69 meetings
+      meetings: [
+        "77", "78", "79", "79b", "80", "81", "82", "83", "84", "84b", "85", "86", "86b", "87", "88", "88Bis",
+        "89", "90", "90Bis", "91", "91Bis", "92", "92Bis", "93", "94", "95", "95Bis", "96", "97", "98",
+        "98Bis", "98e", "99e", "100Bis-e", "100e", "101e", "102Bis-e", "102e", "103e", "104-e", "104e",
+        "105e", "106e", "107e", "108e", "109", "TSGS3_110_Athens", "111", "112", "113",
+        "114e", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127",
+        "128", "129", "130", "131"
+      ]
+      # not included: TSGS3_110_AdHoc-e (ad hoc meeting)
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: SA
+      group: WG5                           # SA5 meetings 98 to 170: 76 meetings
+      meetings: [
+        "98", "99", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "TSGS5_111",
+        "TSGS5_111_Bis", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123",
+        "124", "125", "126", "127", "128", "129", "129e", "130e", "131e", "132e", "133e", "134e", "135e",
+        "136e", "137e", "138e", "139e", "140e", "141e", "142e", "143e", "144e", "145e", "146", "146Bis-e",
+        "147", "148e", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160",
+        "161", "162", "163", "164", "165", "166", "167", "168", "169", "170"
+      ]
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: CT
+      group: WG1                           # CT1 meetings 89 to 164: 83 meetings
+      meetings: [
+        "89", "90", "91", "92", "92bis", "93", "94", "95", "95bis", "96", "97", "98", "99", "100", "101",
+        "101bis", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "111bis", "112",
+        "112bis", "113", "114", "115", "116", "117", "119", "120", "121", "122", "122e", "123e", "124e",
+        "125e", "126e", "127bis-e", "127e", "128e", "129e", "130e", "131e", "132e", "133e", "133e-bis",
+        "134e", "135e", "136e", "137e", "138e", "139", "140", "141e", "142", "143", "144", "145", "146",
+        "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160",
+        "161", "162", "163", "164"
+      ]
+      # not included (no TDoc list on the server): TSGC1_118_cancelled, TSGC1_123_Dubrovnik_canceleld, TSGC1_124_cancelled
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: CT
+      group: WG3                           # CT3 meetings 79 to 150: 75 meetings
+      meetings: [
+        "TSGC3_80bis_La_Guadeloupe", "81", "82", "82bis", "83", "84", "85", "86", "86bis", "87", "88", "89", "90", "91", "92",
+        "93", "94", "95", "96", "97", "97Bis", "98", "98Bis", "99", "101", "102", "103", "105", "106", "107",
+        "108", "108e", "109e", "110e", "111e", "112e", "113e", "114e", "115e", "116e", "117e", "118e",
+        "TSGC3_119bis-e", "TSGC3_119bis-e_Jan2022", "119e", "120e", "121e", "122e", "123e", "125", "126",
+        "127e", "128", "129", "130", "131", "132e", "133", "134", "135", "136", "137", "138", "139", "140",
+        "141", "142", "143", "144", "145", "146", "147", "148", "149", "150"
+      ]
+      # not included (no TDoc list on the server): TSGC3_79_San_Francisco, TSGC3_80_Sorrento, TSGC3_80bis_Cancelled, TSGC3_100_Bratislava_CANCELLED, TSGC3_104_CANCELLED, TSGC3_109_Dubrovnik, TSGC3_110_
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: CT
+      group: WG4                           # CT4 meetings 67 to 138: 77 meetings
+      meetings: [
+        "67", "68", "68bis", "69", "70", "70bis", "71", "72", "72bis", "73", "74", "74bis", "75", "75bis",
+        "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "85bis", "86", "86bis", "87", "89", "90",
+        "91", "93", "94", "95", "96", "96e", "97e", "98e", "99e", "101e", "101e-bis", "102e", "103e", "104e",
+        "105e", "106e", "107e", "107e-bis", "108e", "109e", "110e", "111e", "113", "114", "115e", "116",
+        "117", "118", "119", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131",
+        "132", "133", "134", "135", "136", "137", "138"
+      ]
+      # not included (no TDoc list on the server): TSGCT4_88_Bratislava, TSGCT4_92_Cancelled, TSGCT4_97_Dubrovnik, TSGCT4_98_Dalian, TSGCT4_100e_meeting, TSGCT4_111_Goteborg, TSGCT4_112_Cancelled, TSGCT4_120_Cancelled
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+      work_items: ["5GSAT*"]               # satellite work items, incl. Rel-19 and later (were sample selections)
+
+    - tsg: RAN
+      group: WG1                           # RAN1 meetings 79 to 127: 73 meetings
+      meetings: [
+        "79", "80", "80b", "81", "82", "82b", "83", "84", "84b", "85", "86", "86b", "87", "88", "88b", "89",
+        "90", "90b", "91", "92", "92b", "93", "94", "94b", "95", "96", "96b", "97", "98", "98b", "99",
+        "TSGR1_100", "TSGR1_100_e", "TSGR1_100b_e", "101-e", "102-e", "103-e", "104-e", "104b-e", "105-e", "106-e",
+        "106b-e", "107-e", "107b-e", "108-e", "109-e", "110", "110b-e", "111", "112", "112b-e", "113", "114",
+        "114b", "115", "116", "116b", "117", "118", "118b", "119", "120", "120b", "121", "122", "122b",
+        "123", "124", "124b", "125", "126", "126b", "127"
+      ]
+      # not included (no TDoc list on the server): TSGR1_100b, TSGR1_101, TSGR1_102
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: RAN
+      group: WG2                           # RAN2 meetings 88 to 136: 71 meetings
+      meetings: [
+        "88", "89", "89bis", "90", "91", "91bis", "92", "93", "93bis", "94", "95", "95bis", "96", "97",
+        "97bis", "98", "99", "99bis", "100", "101", "101bis", "102", "103", "103bis", "104", "105", "105bis",
+        "106", "107", "107bis", "108", "TSGR2_109_e", "109bis-e", "110-e", "111-e", "112-e", "113-e", "113bis-e",
+        "114-e", "115-e", "116-e", "116bis-e", "117-e", "118-e", "119-e", "119bis-e", "120", "121",
+        "121bis-e", "122", "123", "123bis", "124", "125", "125bis", "126", "127", "127bis", "128", "129",
+        "129bis", "130", "131", "131bis", "132", "133", "133bis", "134", "135", "135bis", "136"
+      ]
+      # not included (no TDoc list on the server): TSGR2_109, TSGR2_111
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+    - tsg: RAN
+      group: WG3                           # RAN3 meetings 86 to 134: 70 meetings
+      meetings: [
+        "86", "87", "87bis", "88", "89", "89bis", "90", "91", "91bis", "92", "93", "93bis", "94", "95",
+        "95bis", "96", "97", "97bis", "98", "99", "99bis", "100", "101", "101bis", "102", "103", "103bis",
+        "104", "105", "105bis", "106", "107", "TSGR3_107bis_e", "108-e", "109-e", "110-e", "111-e", "112-e", "113-e",
+        "114-e", "114bis-e", "115-e", "116-e", "117-e", "117bis-e", "118", "119", "119bis-e", "120", "121",
+        "121-bis", "122", "123", "123-bis", "124", "125", "125-bis", "126", "127", "127-bis", "128", "129",
+        "129-bis", "130", "131", "131-bis", "132", "133", "133-bis", "134"
+      ]
+      # not included (no TDoc list on the server): TSGR3_107bis, TSGR3_108, TSGR3_109
+      work_item_sets: [5G_NR, 5G_CORE, 5G_SBI, 5G_SECURITY, TEI]
+
+# IETF RFCs referenced by the specs above are fetched from <base_url><number>
+# (the RFC Editor info page), which links to the plain-text version.
+rfc:
+  enabled: true
+  base_url: https://www.rfc-editor.org/info/rfc
+  exclude: []               # RFC numbers to skip
+  max_rfcs: 50              # keep the 50 most-cited RFCs; null = all cited RFCs
+
+crawler:
+  user_agent: "standards-rag/0.1 (internal research crawler)"
+  min_interval_s: 1.0       # at most one request per second per host
+  timeout_s: 180
+  retries: 3

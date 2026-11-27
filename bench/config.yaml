@@ -1,0 +1,83 @@
+# Model comparison harness. Paths are relative to this folder.
+#
+# The harness only READS the project's data (data/parsed, data/lancedb, data/rag.sqlite). Each embedding
+# candidate gets its own index under work/; results go to results/<timestamp>-<benchmark>/.
+
+data_dir: ../data
+questions: questions/questions.yaml
+ollama_url: http://localhost:11434
+
+# The documents the questions are about. Retrieval in both benchmarks is limited to them, so results stay
+# comparable as the main index grows. They must be indexed in the main pipeline (status "indexed").
+corpus_docs: ["TS 23.501", "TS 23.502", "TS 24.501", "TS 29.502"]
+
+embedding:
+  ks: [1, 5, 8, 30]          # recall@k values to report; the largest is the retrieval depth
+  batch_size: 32
+  candidates:
+    # query_template / doc_template: how each model expects queries and documents to be phrased.
+    # dims + mrl: true truncates the vectors to the first `dims` values (Matryoshka models only).
+    - name: qwen3-0.6b-1024           # previous production setting; replaced by embeddinggemma (2026-11-22)
+      model: qwen3-embedding:0.6b
+      dims: 1024
+      mrl: true
+      query_template: "Instruct: Given a question about telecom standards, retrieve specification passages that answer it\nQuery: {q}"
+      doc_template: "{text}"
+    - name: qwen3-0.6b-512            # comparison only: lost on recall@8 (90% vs 92%) and MRR (0.72 vs 0.75)
+      model: qwen3-embedding:0.6b
+      dims: 512
+      mrl: true
+      query_template: "Instruct: Given a question about telecom standards, retrieve specification passages that answer it\nQuery: {q}"
+      doc_template: "{text}"
+    - name: bge-m3
+      model: bge-m3
+      query_template: "{q}"
+      doc_template: "{text}"
+    - name: nomic-embed-text
+      model: nomic-embed-text
+      query_template: "search_query: {q}"
+      doc_template: "search_document: {text}"
+    - name: embeddinggemma            # PRODUCTION model (768 dims), frozen on 2026-11-22
+      model: embeddinggemma
+      query_template: "task: search result | query: {q}"
+      doc_template: "title: none | text: {text}"
+    # - name: qwen3-4b-1024      # better quality, several times slower to embed
+    #   model: qwen3-embedding:4b
+    #   dims: 1024
+    #   mrl: true
+    #   query_template: "Instruct: Given a question about telecom standards, retrieve specification passages that answer it\nQuery: {q}"
+    #   doc_template: "{text}"
+
+llm:
+  # Every LLM gets the same sources: retrieved once with the production embedding model, hybrid search.
+  retrieval:
+    embed_model: embeddinggemma          # must match the model data/lancedb was indexed with
+    query_template: "task: search result | query: {q}"
+    k: 6
+  options:                   # passed to Ollama for every candidate
+    temperature: 0.1
+    num_ctx: 8192
+    num_predict: 700
+  candidates:
+    - name: qwen2.5-7b
+      model: qwen2.5:7b-instruct
+    - name: qwen3-4b-2507
+      model: qwen3:4b-instruct-2507-q4_K_M   # PRODUCTION LLM, frozen on 2026-11-22; 4-bit like qwen2.5:7b-instruct
+      think: false
+    # - name: gemma3-4b
+    #   model: gemma3:4b
+    # - name: phi4-mini
+    #   model: phi4-mini
+
+rerank:
+  # Re-order the top `depth` hybrid results with a cross-encoder and keep the top `k` (harness/rerank_bench.py).
+  # Models run locally with PyTorch; downloaded from Hugging Face on first use.
+  depth: 30
+  k: 6                       # sources kept, as llm.retrieval.k
+  llm: qwen3-4b-2507         # answers with --answers (a name from llm.candidates)
+  candidates:
+    - name: none             # the hybrid search order (reciprocal rank fusion), no model
+    - name: qwen3-reranker-0.6b
+      model: Qwen/Qwen3-Reranker-0.6B
+    - name: bge-reranker-v2-m3       # PRODUCTION reranker, frozen on 2026-11-25
+      model: BAAI/bge-reranker-v2-m3

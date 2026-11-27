@@ -1,0 +1,216 @@
+# Spec structure guide (KB source 2): how 3GPP is organised and which spec defines what.
+# Loaded into SQLite tables tsg_structure, series_map and interface_map. Used for chunk
+# metadata (stage, working group) and to answer "which spec defines X" deterministically.
+
+nomenclature:
+  file_name: "<spec number without dot>-<version code>.zip, e.g. 23502-ie0.zip = TS 23.502 v18.14.0"
+  version_code: "One character per version field (major.technical.editorial): 0-9, then a-z for 10-35. Major = release."
+  document_types: "xx.8xx and xx.9xx are Technical Reports (TR); the rest are Technical Specifications (TS)."
+  stages:
+    1: "Service requirements (what the user sees)"
+    2: "Architecture and procedures between network functions (e.g. TS 23.501, TS 23.502)"
+    3: "Protocols, messages and encoding (e.g. TS 24.501 NAS, TS 29.5xx SBI, TS 38.413 NGAP)"
+  reading_order: "Stage 2 procedure (23.xxx) -> Stage 3 protocol for each interface (24.xxx / 29.xxx / 38.xxx)"
+  optionality: "In Stage 2 information flows, parameters in square brackets are optional; others can still be conditional."
+
+tsg_structure:
+  - tsg: SA
+    name: Service and System Aspects
+    wgs:
+      - {wg: SA1, name: Services, focus: "Stage 1 service requirements (22 series)"}
+      - {wg: SA2, name: Architecture, focus: "System architecture and procedures, stage 2 (23.501, 23.502)"}
+      - {wg: SA3, name: Security and Privacy, focus: "Security architecture (33.501)"}
+      - {wg: SA4, name: Multimedia Codecs, focus: "Codecs and media (26 series)"}
+      - {wg: SA5, name: Management, Orchestration and Charging, focus: "OAM and charging (28, 32 series)"}
+      - {wg: SA6, name: Application Enablement, focus: "Application layer and critical communications (23.4xx, 23.5xx)"}
+  - tsg: CT
+    name: Core Network and Terminals
+    wgs:
+      - {wg: CT1, name: User Equipment - Core Network protocols, focus: "NAS and UE-network signalling (24.501, 24.301)"}
+      - {wg: CT3, name: Interworking with external networks and policy, focus: "Policy and exposure SBI (29.512, 29.514, 29.522)"}
+      - {wg: CT4, name: Core network protocols, focus: "5GC SBI and core protocols (29.500-29.510, 29.502, 29.518, 29.244)"}
+      - {wg: CT6, name: Smart card application aspects, focus: "SIM / USIM (31 series)"}
+  - tsg: RAN
+    name: Radio Access Networks
+    wgs:
+      - {wg: RAN1, name: Radio layer 1, focus: "Physical layer (38.2xx)"}
+      - {wg: RAN2, name: Radio layer 2 and 3, focus: "MAC, RLC, PDCP, RRC (38.300, 38.321, 38.331)"}
+      - {wg: RAN3, name: Radio network architecture and interfaces, focus: "NG, Xn, F1, E1 (38.401, 38.413, 38.423, 38.473)"}
+      - {wg: RAN4, name: Radio performance and protocol aspects, focus: "RF requirements (38.101, 38.104)"}
+      - {wg: RAN5, name: Mobile terminal conformance testing, focus: "UE conformance tests (38.5xx)"}
+
+# Default stage and working group per series. spec_overrides below takes precedence,
+# and a "Stage N" in the spec title takes precedence over the series default.
+series_map:
+  "21": {stage: null, wg: SA, focus: "Requirements and vocabulary (21.905)"}
+  "22": {stage: 1, wg: SA1, focus: "Service aspects, stage 1"}
+  "23": {stage: 2, wg: SA2, focus: "Technical realisation, stage 2: architecture (23.501) and procedures (23.502)"}
+  "24": {stage: 3, wg: CT1, focus: "Signalling protocols UE to core network (NAS 24.501)"}
+  "26": {stage: null, wg: SA4, focus: "Codecs and multimedia"}
+  "28": {stage: null, wg: SA5, focus: "Telecom management for 5G"}
+  "29": {stage: 3, wg: CT4, focus: "Core network protocols: 5GC SBI (29.5xx), PFCP (29.244), GTP (29.274, 29.281)"}
+  "31": {stage: 3, wg: CT6, focus: "SIM and USIM"}
+  "32": {stage: null, wg: SA5, focus: "OAM and charging"}
+  "33": {stage: 2, wg: SA3, focus: "Security (33.501)"}
+  "36": {stage: null, wg: RAN, focus: "LTE / E-UTRA radio and E-UTRAN"}
+  "37": {stage: null, wg: RAN, focus: "Multiple radio access technologies"}
+  "38": {stage: null, wg: RAN, focus: "NR radio and NG-RAN (38.300, 38.331 RRC, 38.413 NGAP)"}
+
+spec_overrides:
+  "23.501": {wg: SA2, stage: 2}
+  "23.502": {wg: SA2, stage: 2}
+  "24.501": {wg: CT1, stage: 3}
+  "29.244": {wg: CT4, stage: 3}
+  "29.502": {wg: CT4, stage: 3}
+  "29.503": {wg: CT4, stage: 3}
+  "29.507": {wg: CT3, stage: 3}
+  "29.510": {wg: CT4, stage: 3}
+  "29.512": {wg: CT3, stage: 3}
+  "29.518": {wg: CT4, stage: 3}
+  "29.531": {wg: CT4, stage: 3}
+  "33.501": {wg: SA3, stage: 2}
+  "38.300": {wg: RAN2, stage: 2}
+  "38.331": {wg: RAN2, stage: 3}
+  "38.413": {wg: RAN3, stage: 3}
+
+# Reference point / service -> Stage 3 spec. Answers "which spec defines the messages on X".
+interface_map:
+  - interface: N1
+    service: NAS (5GMM / 5GSM)
+    producer: AMF
+    consumers: [UE]
+    protocol: NAS
+    stage2_spec: TS 23.502
+    stage3_spec: TS 24.501
+  - interface: N2
+    service: NGAP
+    producer: AMF
+    consumers: [gNB]
+    protocol: NGAP over SCTP
+    stage2_spec: TS 23.502
+    stage3_spec: TS 38.413
+  - interface: N3
+    service: GTP-U
+    producer: UPF
+    consumers: [gNB]
+    protocol: GTP-U over UDP
+    stage3_spec: TS 29.281
+  - interface: N4
+    service: PFCP
+    producer: UPF
+    consumers: [SMF]
+    protocol: PFCP over UDP
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.244
+  - interface: N7
+    service: Npcf_SMPolicyControl
+    producer: PCF
+    consumers: [SMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.512
+    openapi: TS29512_Npcf_SMPolicyControl.yaml
+  - interface: N8
+    service: Nudm_SubscriberDataManagement
+    producer: UDM
+    consumers: [AMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.503
+    openapi: TS29503_Nudm_SDM.yaml
+  - interface: N10
+    service: Nudm_SubscriberDataManagement
+    producer: UDM
+    consumers: [SMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.503
+    openapi: TS29503_Nudm_SDM.yaml
+  - interface: N11
+    service: Nsmf_PDUSession
+    producer: SMF
+    consumers: [AMF, V-SMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.502
+    openapi: TS29502_Nsmf_PDUSession.yaml
+  - interface: N11
+    service: Namf_Communication
+    producer: AMF
+    consumers: [SMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.518
+    openapi: TS29518_Namf_Communication.yaml
+  - interface: N12
+    service: Nausf_UEAuthentication
+    producer: AUSF
+    consumers: [AMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 33.501
+    stage3_spec: TS 29.509
+    openapi: TS29509_Nausf_UEAuthentication.yaml
+  - interface: N14
+    service: Namf_Communication
+    producer: AMF
+    consumers: [AMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.518
+    openapi: TS29518_Namf_Communication.yaml
+  - interface: N15
+    service: Npcf_AMPolicyControl
+    producer: PCF
+    consumers: [AMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.507
+    openapi: TS29507_Npcf_AMPolicyControl.yaml
+  - interface: N16
+    service: Nsmf_PDUSession
+    producer: H-SMF
+    consumers: [V-SMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.502
+    openapi: TS29502_Nsmf_PDUSession.yaml
+  - interface: N22
+    service: Nnssf_NSSelection
+    producer: NSSF
+    consumers: [AMF]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.531
+    openapi: TS29531_Nnssf_NSSelection.yaml
+  - interface: Nnrf
+    service: Nnrf_NFManagement
+    producer: NRF
+    consumers: [all NFs]
+    protocol: HTTP/2 SBI
+    stage2_spec: TS 23.502
+    stage3_spec: TS 29.510
+    openapi: TS29510_Nnrf_NFManagement.yaml
+
+# Optional extra search terms per procedure layer (layer names as in the procedure layout).
+# "standards-rag explain" searches each layer's mapped clauses for "<procedure> <layer> <hints>".
+# Use the words the specifications use, so the layer's text is found even when its name differs.
+layer_hints:
+  RAN layer 2 procedures: "RLC, PDCP, SDAP, ARQ, reordering, ciphering, integrity protection, header compression, QoS flow to DRB mapping"
+  CU-DU Split NGRAN Procedures: "F1AP, E1AP, gNB-CU, gNB-DU, gNB-CU-CP, gNB-CU-UP, UE CONTEXT SETUP REQUEST, BEARER CONTEXT SETUP REQUEST, F1-U"
+  Location procedures: "LMF, GMLC, LPP, LPPa, NRPPa, positioning, location request, Nlmf_Location, Ngmlc_Location"
+  5G core network service interfaces: "service based interface, NRF, Nnrf_NFDiscovery, Nnrf_NFManagement, HTTP/2, NWDAF, Nnwdaf_AnalyticsInfo"
+  "mobility management procedure > event exposure": "event exposure, event subscription, notification, Namf_EventExposure, Naf_EventExposure, UE reachability, location report"
+  "control path > event exposure": "event exposure, event subscription, notification, Nsmf_EventExposure, PDU session status, UP path change, QoS monitoring"
+  RAN to core interface procedure: "NGAP, N2, PDU SESSION RESOURCE SETUP REQUEST, INITIAL CONTEXT SETUP REQUEST, S1AP, NG-RAN"
+  access and authentication: "primary authentication, AUTHENTICATION REQUEST, SECURITY MODE COMMAND, security context"
+  registration: "REGISTRATION REQUEST, REGISTRATION ACCEPT, Registration procedure"
+  mobility: "Service Request, handover, paging, UE mobility"
+  session setup: "Nsmf_PDUSession_CreateSMContext, PDU SESSION ESTABLISHMENT REQUEST, PDU SESSION ESTABLISHMENT ACCEPT, SM context"
+  session policy: "SM Policy Association, Npcf_SMPolicyControl, PCC rules, policy decision"
+  GTPU tunnel setup: "N3 tunnel, CN Tunnel Info, AN Tunnel Info, N4 Session Establishment, GTP-U"
+  QoS: "QoS Flow, QoS rule, QFI, QoS Profile, Session-AMBR"
+  policy enforcement: "PCC rule enforcement, PDR, FAR, QER, URR, N4 Session Modification, gating"
+  ims service layer procedures: "IMS, P-CSCF, IMS voice, IMS signalling"
+  operations and management layer procedures: "trace, OAM, management"
+  charging procedures: "charging, CHF, usage reporting, Nchf_ConvergedCharging"
+  legal intercept procedures: "lawful interception"
