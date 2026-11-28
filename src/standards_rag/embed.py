@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 import httpx
 
@@ -26,25 +27,31 @@ def prompts(model: str) -> tuple[str, str]:
 
 class OllamaEmbedder:
     def __init__(self, base_url: str, model: str = DEFAULT_MODEL, batch_size: int = 32, timeout_s: float = 600.0,
-                 dimensions: int | None = DEFAULT_DIMENSIONS):
+                 dimensions: int | None = DEFAULT_DIMENSIONS, usage=None):
         """dimensions: vector size to produce. A model that returns fewer is an error; one that returns more is
         truncated and re-normalised (valid for Matryoshka-trained models such as Qwen3-Embedding).
-        None keeps whatever the model returns."""
+        None keeps whatever the model returns.
+        usage: a usage.Usage; each request's input tokens (as Ollama reports them) and time are added."""
         self.model = model
         self.batch_size = batch_size
         self.dimensions = dimensions
         self.query_template, self.doc_template = prompts(model)
         self._client = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout_s)
+        self.usage = usage
 
     def close(self) -> None:
         self._client.close()
 
     def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+        started = time.monotonic()
         resp = self._client.post("/api/embed", json={"model": self.model, "input": texts, "truncate": True})
         if resp.status_code == 404:
             raise RuntimeError(f"Ollama has no model {self.model!r}; run: ollama pull {self.model}")
         resp.raise_for_status()
-        vectors = resp.json()["embeddings"]
+        body = resp.json()
+        vectors = body["embeddings"]
+        if self.usage is not None:
+            self.usage.add("Embedding", body.get("prompt_eval_count", 0), 0, time.monotonic() - started)
         if self.dimensions is None:
             return vectors
         return [self._fit(v) for v in vectors]

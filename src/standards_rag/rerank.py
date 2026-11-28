@@ -27,7 +27,8 @@ _QWEN_SUFFIX = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 class Reranker:
     def __init__(self, model: str = DEFAULT_RERANKER, instruction: str = INSTRUCTION, max_length: int = 1024,
-                 batch_size: int = 8, device: str | None = None):
+                 batch_size: int = 8, device: str | None = None, usage=None):
+        """usage: a usage.Usage; the tokens of the scored query-passage pairs and the scoring time are added."""
         try:
             import torch
             from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForSequenceClassification, AutoTokenizer
@@ -55,10 +56,13 @@ class Reranker:
             self.model = AutoModelForSequenceClassification.from_pretrained(model, dtype=dtype)
         self.model.to(self.device).eval()
         self.seconds = 0.0  # time spent scoring, for reports
+        self.tokens = 0  # tokens of the scored query-passage pairs
+        self.usage = usage
 
     def score(self, query: str, texts: list[str]) -> list[float]:
         """Relevance of each text to the query, 0..1."""
         start = time.perf_counter()
+        tokens_before = self.tokens
         scores: list[float] = []
         with self.torch.no_grad():
             i = 0
@@ -74,7 +78,10 @@ class Reranker:
                         self.torch.mps.empty_cache()
                     continue
                 i += len(batch)
-        self.seconds += time.perf_counter() - start
+        seconds = time.perf_counter() - start
+        self.seconds += seconds
+        if self.usage is not None:
+            self.usage.add("Reranking", self.tokens - tokens_before, 0, seconds)
         return scores
 
     def _score_causal(self, query: str, texts: list[str]) -> list[float]:
@@ -86,12 +93,16 @@ class Reranker:
         batch = self.tokenizer.pad(enc, padding=True, return_tensors="pt").to(self.device)
         logits = self.model(**batch).logits[:, -1, :]
         pair = self.torch.stack([logits[:, self.no_id], logits[:, self.yes_id]], dim=1).float()
-        return self.torch.nn.functional.log_softmax(pair, dim=1)[:, 1].exp().tolist()
+        scores = self.torch.nn.functional.log_softmax(pair, dim=1)[:, 1].exp().tolist()
+        self.tokens += int(batch["attention_mask"].sum())  # counted after the model ran: a batch retried after OOM counts once
+        return scores
 
     def _score_pairs(self, query: str, texts: list[str]) -> list[float]:
         batch = self.tokenizer([query] * len(texts), texts, padding=True, truncation=True,
                                max_length=self.max_length, return_tensors="pt").to(self.device)
-        return self.torch.sigmoid(self.model(**batch).logits.view(-1).float()).tolist()
+        scores = self.torch.sigmoid(self.model(**batch).logits.view(-1).float()).tolist()
+        self.tokens += int(batch["attention_mask"].sum())  # counted after the model ran: a batch retried after OOM counts once
+        return scores
 
     def rerank(self, query: str, hits: list[dict], k: int, text_key: str = "text") -> list[dict]:
         """The k best hits by reranker score, each with "_rerank_score" added."""

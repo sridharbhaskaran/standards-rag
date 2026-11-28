@@ -8,7 +8,10 @@ import logging
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
+
+STARTED = time.monotonic()  # run time for search and explain is counted from program start, imports included
 
 from .config import load_spec_list, load_structure
 from .embed import DEFAULT_DIMENSIONS, DEFAULT_MODEL, OllamaEmbedder
@@ -19,6 +22,7 @@ from .pipeline import Options, Pipeline
 from .store_lance import ChunkStore
 from .store_sqlite import SqliteStore
 from .traces import TraceIngest, load_traces
+from .usage import Usage
 
 
 def _common(p: argparse.ArgumentParser) -> None:
@@ -108,7 +112,8 @@ def cmd_stats(args) -> int:
 
 def cmd_search(args) -> int:
     """Vector search sanity check (the full hybrid + rerank retriever comes with the query pipeline)."""
-    embedder = OllamaEmbedder(args.ollama_url, args.embed_model, dimensions=args.embed_dim)
+    usage = Usage(STARTED)
+    embedder = OllamaEmbedder(args.ollama_url, args.embed_model, dimensions=args.embed_dim, usage=usage)
     vector = embedder.embed_query(args.query)
     store = ChunkStore(args.data_dir / "lancedb", len(vector), args.embed_model)
     for hit in store.search(vector, args.k, args.where):
@@ -116,6 +121,7 @@ def cmd_search(args) -> int:
               f"({hit['chunk_type']}{' step ' + hit['steps'] if hit['steps'] else ''})")
         print("    " + hit["text"][:300].replace("\n", " ") + "\n")
     embedder.close()
+    print(usage.to_markdown())
     return 0
 
 
@@ -127,24 +133,27 @@ def cmd_explain(args) -> int:
     )
     from .rerank import Reranker
 
+    usage = Usage(STARTED)
     sqlite = SqliteStore(args.data_dir / "rag.sqlite")
-    embedder = OllamaEmbedder(args.ollama_url, args.embed_model, dimensions=args.embed_dim)
+    embedder = OllamaEmbedder(args.ollama_url, args.embed_model, dimensions=args.embed_dim, usage=usage)
     try:
         store = ChunkStore(args.data_dir / "lancedb", embedder.dimension(), args.embed_model)
         explainer = ProcedureExplainer(
-            sqlite, store, embedder, make_section_chain(args.ollama_url, args.llm_model, args.num_ctx),
-            judge=None if args.no_judge else make_judge_chain(args.ollama_url, args.llm_model, args.num_ctx),
+            sqlite, store, embedder, make_section_chain(args.ollama_url, args.llm_model, args.num_ctx, usage),
+            judge=None if args.no_judge else make_judge_chain(args.ollama_url, args.llm_model, args.num_ctx, usage),
             applicability=None if args.no_judge else make_applicability_chain(
-                args.ollama_url, args.llm_model, args.num_ctx),
+                args.ollama_url, args.llm_model, args.num_ctx, usage),
             model=args.llm_model, k=args.k, max_distance=args.max_distance,
-            reranker=None if args.no_rerank else Reranker(args.reranker), rerank_candidates=args.rerank_candidates,
-            expand=None if args.no_expand else make_expand_chain(args.ollama_url, args.llm_model, args.num_ctx),
+            reranker=None if args.no_rerank else Reranker(args.reranker, usage=usage),
+            rerank_candidates=args.rerank_candidates,
+            expand=None if args.no_expand else make_expand_chain(args.ollama_url, args.llm_model, args.num_ctx,
+                                                                   usage),
             hints=ProcedureHints.load(args.hints) if not args.no_expand and args.hints.is_file() else None,
             follow_refs=not args.no_refs,
         )
         result = explainer.explain(args.procedure, args.release, args.layer,
                                    progress=lambda msg: print(msg, file=sys.stderr, flush=True))
-        markdown = result.to_markdown()
+        markdown = result.to_markdown() + "\n" + usage.to_markdown()
         if args.output:
             args.output.write_text(markdown)
             print(f"written to {args.output}", file=sys.stderr)
@@ -153,6 +162,7 @@ def cmd_explain(args) -> int:
     finally:
         embedder.close()
         sqlite.close()
+    print(usage.summary(), file=sys.stderr)
     return 0
 
 

@@ -23,6 +23,7 @@ summary for the selective layers, and one source list.
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -38,6 +39,7 @@ from .prompts import (
 )
 from .store_lance import ChunkStore, clause_filter, scope_filter
 from .store_sqlite import SqliteStore
+from .usage import Usage
 
 # Frozen for the ingestion runs (bench comparison of 2026-11-21: 97% fully correct vs 82% for qwen2.5:7b-instruct,
 # no invented names). A non-thinking model: answers come without <think> output.
@@ -121,34 +123,50 @@ class Explanation:
         return render_markdown(self)
 
 
-def _chain(ollama_url: str, model: str, system: str, human: str, num_ctx: int, num_predict: int):
+def _chain(ollama_url: str, model: str, system: str, human: str, num_ctx: int, num_predict: int,
+           usage: Usage | None = None, stage: str = "LLM"):
+    """prompt -> ChatOllama -> text; with usage, each call's tokens (as Ollama reports them) and time are added."""
     from langchain_core.output_parsers import StrOutputParser
     from langchain_core.prompts import ChatPromptTemplate
     from langchain_ollama import ChatOllama
 
     prompt = ChatPromptTemplate.from_messages([("system", system), ("human", human)])
     llm = ChatOllama(base_url=ollama_url, model=model, temperature=0.1, num_ctx=num_ctx, num_predict=num_predict)
-    return (prompt | llm | StrOutputParser()).invoke
+    chain, parse = prompt | llm, StrOutputParser()
+
+    def invoke(inputs: dict) -> str:
+        started = time.monotonic()
+        message = chain.invoke(inputs)
+        if usage is not None:
+            tokens = message.usage_metadata or {}
+            usage.add(stage, tokens.get("input_tokens", 0), tokens.get("output_tokens", 0), time.monotonic() - started)
+        return parse.invoke(message)
+
+    return invoke
 
 
-def make_section_chain(ollama_url: str, model: str, num_ctx: int = 8192) -> Callable[[dict], str]:
+def make_section_chain(ollama_url: str, model: str, num_ctx: int = 8192,
+                       usage: Usage | None = None) -> Callable[[dict], str]:
     """LCEL chain: section prompt -> local LLM (Ollama) -> text."""
-    return _chain(ollama_url, model, SYSTEM_PROMPT, SECTION_PROMPT, num_ctx, 1200)
+    return _chain(ollama_url, model, SYSTEM_PROMPT, SECTION_PROMPT, num_ctx, 1200, usage, "LLM: section writer")
 
 
-def make_judge_chain(ollama_url: str, model: str, num_ctx: int = 8192) -> Callable[[dict], str]:
+def make_judge_chain(ollama_url: str, model: str, num_ctx: int = 8192,
+                     usage: Usage | None = None) -> Callable[[dict], str]:
     """LCEL chain: relevance question -> local LLM -> "YES" / "NO"."""
-    return _chain(ollama_url, model, JUDGE_SYSTEM_PROMPT, JUDGE_PROMPT, num_ctx, 5)
+    return _chain(ollama_url, model, JUDGE_SYSTEM_PROMPT, JUDGE_PROMPT, num_ctx, 5, usage, "LLM: relevance judge")
 
 
-def make_expand_chain(ollama_url: str, model: str, num_ctx: int = 8192) -> Callable[[dict], str]:
+def make_expand_chain(ollama_url: str, model: str, num_ctx: int = 8192,
+                      usage: Usage | None = None) -> Callable[[dict], str]:
     """LCEL chain: procedure and layer -> local LLM -> search terms, one per line."""
-    return _chain(ollama_url, model, EXPAND_SYSTEM_PROMPT, EXPAND_PROMPT, num_ctx, 80)
+    return _chain(ollama_url, model, EXPAND_SYSTEM_PROMPT, EXPAND_PROMPT, num_ctx, 80, usage, "LLM: search-term expansion")
 
 
-def make_applicability_chain(ollama_url: str, model: str, num_ctx: int = 8192) -> Callable[[dict], str]:
+def make_applicability_chain(ollama_url: str, model: str, num_ctx: int = 8192,
+                             usage: Usage | None = None) -> Callable[[dict], str]:
     """LCEL chain: applicability question -> local LLM -> "APPLICABLE: ..." / "NOT_APPLICABLE: ..."."""
-    return _chain(ollama_url, model, APPLICABILITY_SYSTEM_PROMPT, APPLICABILITY_PROMPT, num_ctx, 150)
+    return _chain(ollama_url, model, APPLICABILITY_SYSTEM_PROMPT, APPLICABILITY_PROMPT, num_ctx, 150, usage, "LLM: applicability")
 
 
 def format_sources(hits: list[dict]) -> str:

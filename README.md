@@ -840,7 +840,8 @@ grep '"clause_path": "4.3.2.2.1"' data/parsed/TS_23.502_v18.14.0.jsonl | head -3
 ```
 
 This is a plain vector search to check the index. Hybrid search with reranking will be part of the
-query pipeline. `--where` takes a SQL-style filter on any chunk column (section 11.2).
+query pipeline. `--where` takes a SQL-style filter on any chunk column (section 11.2). The results are
+followed by the run statistics (section 7.2): total run time and the tokens used to embed the query.
 
 ---
 
@@ -914,6 +915,22 @@ The Markdown output always has this structure:
    line; it has the explanation fields only when it is applicable.
 5. **Sources:** one numbered list for the whole document (`[12] TS 23.502 v18.14.0 (Rel-18) §4.16.4
    SM Policy Association Establishment, step 1`), and `[IM]` for the interface map.
+6. **Run statistics:** the total run time, counted from program start, and the tokens used, as a table
+   per stage: each LLM role (search-term expansion, relevance judge, applicability, section writer),
+   embedding and reranking, with calls, input tokens, output tokens and time spent in that model.
+   Ollama reports the LLM and embedding tokens; the reranker counts the tokens of the query-passage pairs
+   it scores. Embedding and reranking have no output tokens, and the LLM is a non-thinking model, so
+   there are no reasoning tokens. A one-line summary is also printed to stderr. For example, one layer:
+
+   | Stage | Calls | Input tokens | Output tokens | Time (s) |
+   |---|---:|---:|---:|---:|
+   | Embedding | 8 | 109 | 0 | 0.1 |
+   | Reranking | 7 | 69,455 | 0 | 4.5 |
+   | LLM: section writer | 2 | 6,866 | 2,376 | 34.4 |
+   | **Total** | **17** | **76,430** | **2,376** | **39.0** |
+
+   Reranking accounts for most input tokens (30 or more candidates of up to 1,024 tokens per layer), but
+   it runs locally and quickly; the LLM's input and output tokens drive the run time.
 
 See `docs/examples/pdu-session-establishment.md`.
 
@@ -1183,6 +1200,7 @@ standards-rag/
 │   ├── layout.py                parses the procedure layout outline into a tree of layers
 │   ├── explain.py               the procedure explainer: scope, expand, retrieve, rerank, gate, write,
 │   │                            check, render
+│   ├── usage.py                 run statistics for search and explain: run time, tokens per stage
 │   ├── prompts.py               LLM prompts for the explainer (section writer, relevance judge,
 │   │                            applicability, search-term expansion)
 │   ├── versions.py              3GPP version codes, file and folder names, TS vs TR
