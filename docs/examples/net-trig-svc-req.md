@@ -1,6 +1,6 @@
-# Network Requested Service Request Procedure: structured explanation
+# Network Triggered Service Request Procedure: structured explanation
 
-**Release:** all indexed releases · **Model:** qwen3:4b-instruct-2507-q4_K_M · **Generated:** 2026-11-27 23:01
+**Release:** all indexed releases · **Model:** qwen3:4b-instruct-2507-q4_K_M · **Generated:** 2026-11-28 20:25
 
 > Each section covers one layer of the 3GPP procedure layout. Statements cite the numbered sources at the end. This text is machine-generated: check it against the cited clauses before relying on it.
 
@@ -21,10 +21,10 @@
 | 2.2.1.2 | non access stratum procedure > session management procedures > control path > session policy | Always | Explained |
 | 2.2.1.3 | non access stratum procedure > session management procedures > control path > event exposure | Always | Not found in the retrieved text |
 | 2.2.2.1 | non access stratum procedure > session management procedures > data path > GTPU tunnel setup | Always | Explained |
-| 2.2.2.2 | non access stratum procedure > session management procedures > data path > QoS | Always | Explained |
+| 2.2.2.2 | non access stratum procedure > session management procedures > data path > QoS | Always | Not found in the retrieved text |
 | 2.2.2.3 | non access stratum procedure > session management procedures > data path > policy enforcement | Always | Not found in the retrieved text |
 | 2.3 | non access stratum procedure > 5G core network service interfaces | Always | Not found in the retrieved text |
-| 3.1 | service layer procedure > ims service layer procedures | **Applicable** | Explained |
+| 3.1 | service layer procedure > ims service layer procedures | **Not applicable** | Not applicable |
 | 3.2 | service layer procedure > Location procedures | **Applicable** | Explained |
 | 4 | operations and management layer procedures | **Not applicable** | Not applicable |
 | 5 | charging procedures | **Not applicable** | Not applicable |
@@ -36,50 +36,44 @@ _"Not applicable" means the indexed specifications do not show the layer taking 
 
 ## Selectively applicable layers
 
-- **3.1 Ims service layer procedures:** **Applicable to this procedure.** The IMS Service Layer procedures, specifically the S-CSCF handling of UE-originating requests, determine the served user identity, verify service subscription, apply initial filter criteria, and forward the request to the appropriate application server, as described in [1] and [2].
-- **3.2 Location procedures:** **Applicable to this procedure.** The "Location procedures" layer is used in the "Network Requested Service Request Procedure" to initiate and manage the location determination process by invoking services such as Nlmf_Location_DetermineLocation towards the LMF, and Namf_Location_ProvidePositioningInfo towards the AMF, as described in [3] and [4].
-- **4 Operations and management layer procedures:** **Not applicable, according to the indexed specifications.** no text in the mapped specifications relates this layer to the procedure (nearest distance 1.01)
-- **5 Charging procedures:** **Not applicable, according to the indexed specifications.** The sources describe charging procedures related to quota creation, updates, notifications, and release, but none of these are linked to or part of the "Network Requested Service Request Procedure" which focuses on service request initiation and network setup, without any mention of charging being triggered or used in this specific procedure.
+- **3.1 Ims service layer procedures:** **Not applicable, according to the indexed specifications.** The sources describe the handling of UE-originating requests and the S-CSCF's role in filtering and routing based on initial filter criteria, but do not mention any mechanism or layer related to a "Network Triggered Service Request Procedure" involving the IMS service layer procedures.
+- **3.2 Location procedures:** **Applicable to this procedure.** The "Location procedures" layer is used in the Network Triggered Service Request Procedure to establish a signalling connection with the UE when the UE is in CM IDLE state, as defined in clause 4.2.3.3 of TS 23.502 , and to request the current location of the UE via the Nlmf_Location_DetermineLocation service operation, as described in [1] and [2].
+- **4 Operations and management layer procedures:** **Not applicable, according to the indexed specifications.** The sources do not describe any role for the operations and management layer procedures in the Network Triggered Service Request Procedure, as the referenced documents relate to QoS parameters, interface definitions, and SMS over NAS measurements, none of which pertain to the triggering or execution of service requests.
+- **5 Charging procedures:** **Not applicable, according to the indexed specifications.** The sources describe charging procedures related to quota creation, notification, and release of charging sessions, but none of them link these to the "Network Triggered Service Request Procedure" or indicate that charging procedures are triggered, used, or relied upon in this specific procedure.
 - **6 Legal intercept procedures:** **Not applicable, according to the indexed specifications.** no text in the mapped specifications relates this layer to the procedure (nearest distance 1.02)
 
 ## 1 Access stratum procedure (radio access procedure)
 
 ### 1.1 Physical layer access setup and MAC setup procedures
 
-**Purpose.** This layer establishes initial radio access by configuring and initiating the random access procedure for the UE, enabling it to gain access to the network and synchronize with the base station. It performs the setup of physical layer resources and MAC parameters required for random access, including preamble transmission and power control. [5]
+**Purpose.** This layer establishes random access by configuring and initiating the transmission of a preamble on the PRACH, and manages the associated parameters and resources for the random access procedure in response to specific events. It ensures the UE can access the network by selecting appropriate random access resources and initializing parameters based on network configuration and UE capabilities. [3][4][5][6][5]
 
-**Network functions and interfaces.** The MAC entity and the RRC layer are involved in initiating the random access procedure. The procedure is triggered by a PDCCH order or by RRC for specific events. [6]
+**Network functions and interfaces.** The MAC entity performs the procedure in response to a PDCCH order or an RRC request, and the procedure is initiated by the MAC entity itself or by RRC. No reference points or services are specified in the interface map. [5]
 
 **Message flow.**  
-1. MAC entity -> UE: Random Access Procedure initialization (prach-ConfigurationIndex, prach-ConfigurationPeriodScaling-IAB, prach-ConfigurationFrameOffset-IAB, prach-ConfigurationSOffset-IAB, msgA-PRACH-ConfigurationIndex, preambleReceivedTargetPower, msgA-PreambleReceivedTargetPower, rsrp-ThresholdSSB, rsrp-ThresholdCSI-RS, msgA-RSRP-ThresholdSSB) [6]  
-3. MAC entity -> UE: Random Access Response (RA response window size, mac-ContentionResolutionTimer, powerRampingStep, preambleTransMax-CE, preambleInitialReceivedTargetPower, DELTA_PREAMBLE) [7]  
-4. UE -> MAC entity: Contention Resolution (Msg3) [8]  
 
-**Mechanisms.** The random access procedure is initiated by a PDCCH order or by the MAC entity itself, and it relies on a single ongoing procedure at any time in the MAC entity. The procedure uses PRACH occasions for preamble transmission, with configuration parameters defined by RRC. The UE selects the RA type (4-step or 2-step) based on network configuration and RSRP thresholds. [6][6] The procedure supports both contention-based and contention-free access, with dedicated preambles assigned in CFRA cases. [8] The RA procedure is performed on the PCell or SCell, and for beam failure recovery, it uses SSB and CSI-RS thresholds. [6] The procedure includes power ramping and backoff parameters to ensure reliable transmission. [7]
+**Mechanisms.** The random access procedure is initiated by a PDCCH order or by the MAC entity itself, and the UE selects a set of random access resources based on configuration and conditions. The procedure is governed by a single ongoing random access procedure in the MAC entity, and if a new procedure is triggered while one is ongoing, the UE implementation decides whether to continue or start a new one. [5][6] The selection of random access resources is based on the configuration of PRACH occasions, power parameters, and thresholds, and the RA type (4-step or 2-step) is determined by network configuration and RSRP thresholds. [5] The procedure supports both contention-based and contention-free random access, with dedicated resources assigned for CFRA in specific cases. [4][5]
 
 **Key parameters and conditions.**  
-- prach-ConfigurationIndex: mandatory; specifies the PRACH occasions for Msg1 transmission. [6]  
-- prach-ConfigurationPeriodScaling-IAB: optional; applies to IAB-MTs, scales PRACH periodicity. [6]  
-- prach-ConfigurationFrameOffset-IAB: optional; applies to IAB-MTs, offsets RO frame. [6]  
-- prach-ConfigurationSOffset-IAB: optional; applies to IAB-MTs, offsets RO subframe or slot. [6]  
-- msgA-PRACH-ConfigurationIndex: conditional; only used if 2-step RA type is selected. [6]  
-- preambleReceivedTargetPower: mandatory; initial power for 4-step RA type. [6]  
-- msgA-PreambleReceivedTargetPower: conditional; initial power for 2-step RA type. [6]  
-- rsrp-ThresholdSSB: mandatory; used for SSB selection in 4-step RA; overridden for beam failure recovery. [6]  
-- rsrp-ThresholdCSI-RS: mandatory; used for CSI-RS selection in 4-step RA; equal to rsrp-ThresholdSSB in beam failure recovery. [6]  
-- msgA-RSRP-ThresholdSSB: conditional; used for SSB selection in 2-step RA type. [6]  
-- RA_TYPE: conditional; set to 4-stepRA or 2-stepRA based on configuration and RSRP thresholds. [6]  
-- powerRampingStep: mandatory; used for power ramping during preamble transmission. [7]  
-- preambleTransMax-CE: mandatory; maximum number of preamble transmissions. [7]  
-- preambleInitialReceivedTargetPower: mandatory; initial power for preamble transmission. [7]  
-- DELTA_PREAMBLE: mandatory; preamble format offset. [7]  
-- ra-CFRA-Config: conditional; used for NB-IoT UEs. [7]
+- ra-PreambleIndex: conditional; used only if explicitly provided by PDCCH and not equal to 0b000000. [5]  
+- prach-ConfigurationIndex: mandatory; defines the PRACH occasions for preamble transmission. [5]  
+- rsrp-ThresholdSSB: conditional; used for SSB selection in beam failure recovery or when RSRP threshold is configured. [5]  
+- rsrp-ThresholdCSI-RS: conditional; equal to rsrp-ThresholdSSB in beam failure recovery. [5]  
+- msgA-RSRP-ThresholdSSB: conditional; used for SSB selection in 2-step RA type. [5]  
+- PCMAX: mandatory; set to the configured transmitted power of the serving cell. [6]  
+- ra-ResponseWindowSize: mandatory; defines the window for receiving random access response. [6]  
+- mac-ContentionResolutionTimer: mandatory; per enhanced coverage level, for SpCell only. [6]  
+- powerRampingStep: mandatory; defines power ramping factor. [6]  
+- preambleTransMax-CE: mandatory; maximum number of preamble transmissions. [6]  
+- preambleInitialReceivedTargetPower: mandatory; initial power for preamble transmission. [6]  
+- DELTA_PREAMBLE: mandatory; preamble format based offset. [6]  
+- ra-CFRA-Config: conditional; used for NB-IoT, BL UEs, or enhanced coverage UEs. [6]  
 
-**Specifications.** Stage 2: TS 38.300 [8] §9.2.6; TS 38.321 [6] §5.1.1; TS 36.321 [7] §5.1.1. Stage 3: TS 38.321 [6] §5.1.1; TS 38.321 [9] §5.1.6. [6][7][6][9]
+**Specifications.** Stage 2: TS 38.300 [4], TS 38.321 [5][5]; Stage 3: TS 38.321 [5][5]. [5][6][5]
 
-**Release and implementation notes.** The procedure supports both 4-step and 2-step RA types, with selection based on RSRP thresholds and network configuration. For NB-IoT, the procedure is performed on the anchor carrier or a non-anchor carrier. The network does not configure CFRA resources for both 4-step and 2-step RA types simultaneously for a BWP. Implementation may decide whether to continue or start a new RA procedure if one is already ongoing. [5][8][7] For IAB-MTs, PRACH configuration parameters with IAB extensions are optional. [6] The RA procedure on an SCell or LTM candidate cell is only initiated by a PDCCH order with ra-PreambleIndex ≠ 0b000000. [6] The backoff parameter is set to 0 ms initially. [7] The RN suspends its subframe configuration
+**Release and implementation notes.** For NB-IoT, the random access procedure is performed on the anchor carrier or a non-anchor carrier based on system information. The network does not configure CFRA resources for both 4-step and 2-step RA types simultaneously for a Bandwidth Part. CFRA with 2-step RA type is only supported for handover. The RA type selection depends on RSRP thresholds and whether CFRA resources are configured. [3][4][6][5] The UE implementation decides whether to continue or start a new random access procedure if one is already ongoing. [5][6] For beam failure recovery, the RSRP thresholds are taken from BeamFailureRecoveryConfig IE. [5] The procedure is performed on a PSCell for SCG when initiated for time alignment. [3] The RA procedure on an SCell or LTM candidate cell is only initiated by a PDCCH order with ra-PreambleIndex different from 0b000000. [5] The backoff parameter is set to 0 ms initially. [6] The RN suspends any current RN subframe configuration during the procedure and resumes it upon successful completion. [3] The procedure supports both 4-step and 2-step RA types, with selection based on configuration and RSRP thresholds. [4][5] For EDT, the Contention Resolution Timer is configured per enhanced coverage level. [6] The procedure is initiated for events such as initial access, RRC re-establishment, data arrival, handover, and positioning. [3][4] The selection of the SUL or NUL carrier is based on the RSRP of the downlink pathloss reference. [5] The BWP operation is performed as specified in clause 5.15, except
 
-_Check: 2 line(s) removed; unverified terms: Random Access Preamble transmission, Completion of Random Access Procedure (not found in the sources)._
+_Check: 1 line(s) removed; unverified terms: ra-PreambleIndex, prach-ConfigurationIndex, prach-ConfigurationPeriodScaling-IAB, prach-ConfigurationFrameOffset-IAB, prach-ConfigurationSOffset-IAB, msgA-PRACH-ConfigurationIndex, preambleReceivedTargetPower, msgA-PreambleReceivedTargetPower, rsrp-ThresholdSSB, rsrp-ThresholdCSI-RS, msgA-RSRP-ThresholdSSB, PCMAX, ra-ResponseWindowSize, mac-ContentionResolutionTimer, powerRampingStep, preambleTransMax-CE, preambleInitialReceivedTargetPower, DELTA_PREAMBLE, ra-CFRA-Config (not found in the sources)._
 
 _Search terms (curated): paging occasion and paging frame; PDCCH with P-RNTI for paging; PCH reception; random access procedure; paging early indication._
 
@@ -87,71 +81,57 @@ _Search terms (curated): paging occasion and paging frame; PDCCH with P-RNTI for
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 36.300 v18.8.0; TS 38.300 v18.11.0; TS 36.314 v18.0.0; TS 36.322 v18.0.0; TS 36.323 v18.0.0; TS 37.324 v18.0.0; TS 38.314 v18.0.0; TS 38.322 v18.2.0; TS 38.323 v18.5.0. Search terms (suggested by the model): Service Request procedure; RRC Connection Setup; RRC Setup Request; RRC Reconfiguration; RRC Release. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 36.300 v18.8.0; TS 38.300 v18.11.0; TS 36.314 v18.0.0; TS 36.322 v18.0.0; TS 36.323 v18.0.0; TS 37.324 v18.0.0; TS 38.314 v18.0.0; TS 38.322 v18.2.0; TS 38.323 v18.5.0. Search terms (suggested by the model): RRC Connection Setup; RRC Connection Reconfiguration; RRC Connection Release; Service Request; RRC Setup Response. Note: the retrieved text does not describe this layer for the procedure.
 
 ### 1.3 RRC procedures
 
-**Purpose.** The RRC procedures in the Network Requested Service Request Procedure enable the network to trigger a UE in RRC_INACTIVE to resume its connection by paging it using the I-RNTI and initiating an RRC connection setup when the UE responds. This allows the network to deliver downlink data or signalling to a UE that is in a power-saving state without requiring a full re-establishment of the connection. [10]
+**Purpose.** The RRC procedures layer in the Network Triggered Service Request Procedure enables the UE to resume an RRC connection from the RRC_INACTIVE state when triggered by network-initiated events such as downlink data delivery or signalling, by facilitating paging and subsequent RRC connection setup. [7]
 
-**Network functions and interfaces.** The AMF (acting as the producer) sends RAN Paging Request messages to the gNB via the N2 NGAP interface. The gNB performs the paging in the RNA (RAN-based Notification Area) and may send XnAP RAN Paging to neighbour gNBs if the RNA includes their cells. The UE receives the paging via the RRC layer and responds with an RRCSetupComplete message containing dedicated NAS messages. [10]
+**Network functions and interfaces.** The procedure involves the AMF (acting as the producer) and the gNB (acting as the consumer) via the N2 NGAP interface, where the AMF sends RAN Paging Request to trigger paging in the RNA, and the gNB performs the paging operation using the I-RNTI. [7]
 
 **Message flow.**  
-1. AMF -> gNB: RAN Paging Request (with Paging Area Information, Paging Attempt Count, Intended Number of Paging Attempts, Next Paging Area Scope) [11]  
-2. gNB -> UE: Paging message (with I-RNTI, Paging Area Information, Paging Attempt Count, Intended Number of Paging Attempts, Next Paging Area Scope) [10]  
-3. UE -> gNB: RRCSetupRequest (to initiate RRC connection setup) [12]  
-4. gNB -> UE: RRCSetup (to establish SRB1) [13]  
-5. UE -> gNB: RRCSetupComplete (with dedicatedNAS-Message, selectedPLMN-Identity, registeredAMF, s-NSSAI-List, ng-5G-S-TMSI-Value) [14]
+1. AMF -> gNB: RAN Paging Request (with RNA, Paging Attempt Count, Intended Number of Paging Attempts, Next Paging Area Scope) [7]  
+2. gNB -> UE: Paging message (with I-RNTI, Paging Attempt Count, Intended Number of Paging Attempts, Next Paging Area Scope) [8]  
+3. UE -> AMF: RRCSetupRequest (via SRB0, CCCH, TM RLC-SAP) [9]  
+4. AMF -> gNB: RRCSetup (via SRB0, CCCH, TM RLC-SAP) [10]  
+5. gNB -> UE: RRCSetupComplete (with dedicatedNAS-Message, selectedPLMN-Identity, registeredAMF, s-NSSAI-List, ng-5G-S-TMSI-Value) [11]
 
-**Mechanisms.** The RRC procedures rely on paging via the I-RNTI to trigger a UE in RRC_INACTIVE to respond, which initiates an RRC connection setup. The RRCSetupRequest message is used by the UE to request RRC connection establishment, and the RRCSetup message is used by the gNB to establish SRB1, enabling the delivery of NAS messages. The RRCSetupComplete message includes dedicated NAS messages that allow the UE to resume service. Paging is optimized using subgrouping to reduce UE power consumption, and the paging area and attempt information are shared across gNBs to ensure consistent paging behavior. [10][11][12][13][14]
+**Mechanisms.** The procedure relies on RAN paging to trigger UE resumption from RRC_INACTIVE, using the I-RNTI to identify the UE in the RNA. Paging is performed either within the last serving gNB’s cells or extended via XnAP RAN Paging to neighbour gNBs if the RNA includes their cells. Upon successful paging, the UE initiates an RRCSetupRequest to request RRC connection setup, which is responded to by the network with an RRCSetup message establishing SRB1. The RRCSetupComplete message is then sent to confirm the successful resumption and includes dedicated NAS messages and UE context information. [7][9][10][11] This mechanism ensures that the UE can be efficiently woken up and reconnected to the network when network-triggered services are required.  
 
 **Key parameters and conditions.**  
-- I-RNTI: mandatory; used in the paging message to identify the UE. [10]  
-- Paging Area Information: mandatory; specifies the RNA cells where paging occurs. [11]  
-- Paging Attempt Count: mandatory; incremented at each paging attempt; reset if UE transitions to CM-CONNECTED. [11]  
-- Intended Number of Paging Attempts: optional; indicates how many attempts are planned. [11]  
-- Next Paging Area Scope: optional; indicates whether the paging area will be modified in the next attempt. [11]  
-- RRCSetupRequest: mandatory; sent by UE to request RRC connection setup. [12]  
-- RRCSetup: mandatory; sent by gNB to establish SRB1. [13]  
-- RRCSetupComplete: mandatory; sent by UE to confirm RRC connection setup and include dedicated NAS messages. [14]  
+- I-RNTI: mandatory; used to identify the UE in the paging message. [7]  
+- RNA: mandatory; defines the area where paging occurs. [7]  
+- Paging Attempt Count: mandatory; incremented at each paging attempt; reset if UE transitions to CM-CONNECTED. [8]  
+- Next Paging Area Scope: optional; indicates whether the paging area will be modified in the next attempt. [8]  
+- eDRX cycle > 10.24 seconds: conditional; if true, the AMF may trigger MT Communication Handling and paging is performed based on DL data or signalling. [7]  
 
-**Specifications.** Stage 2 TS 38.300 v18.11.0 §9.2.2.4.2 (Network triggered transition from RRC_INACTIVE to RRC_CONNECTED), §9.2.5 (Paging), and Stage 3 TS 38.331 v18.11.0 (RRCSetupRequest, RRCSetup, RRCSetupComplete). [10][11][12][13][14]
+**Specifications.** Stage 2 TS 38.300 v18.11.0 (Rel-18) §9.2.2.1, §9.2.2.4.2, §9.2.5; Stage 3 TS 38.331 v18.11.0 (Rel-18) §9.2.2.4.1, §9.2.2.4.2, §9.2.5. [7][12][8]
 
-**Release and implementation notes.** For UEs in RRC_INACTIVE with eDRX cycle longer than 10.24 seconds, the gNB may perform RAN paging based on implementation. The use of subgrouping for paging monitoring is optional and depends on network and UE support, with subgrouping support broadcasted in system information. The RRC state (RRC_IDLE or RRC_INACTIVE) does not affect subgroup assignment. [10][11]
+**Release and implementation notes.** The procedure is defined for all indexed releases and includes implementation flexibility in paging optimization and subgrouping, where the AMF may provide paging attempt information and the gNB may perform XnAP RAN Paging to neighbour gNBs if the RNA includes their cells. The use of subgrouping for power saving is optional and depends on network and UE support, with subgrouping support broadcasted in system information. [7][8]
 
 _Search terms (curated): Paging message and PagingRecord; RRCSetupRequest; RRCSetup; RRCSetupComplete dedicatedNAS-Message; RAN paging for RRC_INACTIVE; discontinuous reception for paging._
 
 ### 1.4 RAN to core interface procedure
 
-**Purpose.** The RAN to core interface procedure in the Network Requested Service Request Procedure establishes the initial UE context at the NG-RAN node and enables the transfer of NAS messages from the UE to the core network, facilitating the transition from idle to active state. It supports the setup of UE context including security, radio capability, and mobility information, and may piggyback NAS messages in the initial setup message. [15][16][17]
+**Purpose.** The RAN to core interface procedure in the Network Triggered Service Request Procedure establishes the initial UE context at the NG-RAN node and enables the delivery of NAS messages from the core network to the UE, facilitating the transition from idle to active state. It supports the setup of UE context including security, capabilities, and RAN-specific information, and may piggyback NAS messages as part of the initial context setup. [13][14][15]
 
-**Network functions and interfaces.** The eNB (NG-RAN node) and the AMF (Access and Mobility Management Function) are the primary entities involved. The procedure operates over the NGAP (Next Generation Access Point) interface, specifically through the N1 interface (NG-RAN to AMF), which carries NAS messages and UE context information. [17]
+**Network functions and interfaces.** The procedure involves the AMF (Access and Mobility Management Function) and the NG-RAN node (eNB or gNB), communicating via the N1 interface (NGAP) for RAN to core signalling. The AMF initiates the procedure if a UE-associated logical NG-connection exists or if it receives the RAN UE NGAP ID IE in an INITIAL UE MESSAGE message. [15]
 
 **Message flow.**  
-1. AMF -> eNB: INITIAL UE MESSAGE (<NAS-PDU>, <eNB UE S1AP ID>, <TAI IE>, <S-TMSI IE>, <GUMMEI IE>, <CSG Id IE>, <Cell Access Mode IE>, <GW Transport Layer Address IE>, <Relay Node Indicator IE>, <L-GW Transport Layer Address IE>, <LHN ID IE>, <Tunnel Information for BBF IE>, <MME Group ID IE>, <UE Usage Type IE>, <DCN ID IE>) [18]  
-2. eNB -> AMF: INITIAL CONTEXT SETUP RESPONSE (<successful operation>) [19]
+1. AMF -> NG-RAN node: INITIAL CONTEXT SETUP REQUEST (including UE context, E-RAB context, and NAS messages as NAS-PDU IE) [16]  
+2. NG-RAN node -> AMF: INITIAL CONTEXT SETUP RESPONSE (indicating success or failure) [16]  
 
-**Mechanisms.** The Initial Context Setup procedure establishes the necessary overall initial UE context at the NG-RAN node, including E-RAB context, security key, mobility restriction list, UE radio capability, and UE security capabilities. This mechanism enables fast idle-to-active transitions by setting up the required signaling and security context. [16][17] The Initial UE Message procedure allows the eNB to forward the first UL NAS message to the AMF as a NAS-PDU, which is critical for initiating NAS procedures and establishing the UE context. [18] The procedure relies on UE-associated signaling to ensure that context and NAS messages are properly synchronized and delivered in sequence. [17]
+**Mechanisms.** The procedure relies on the Initial Context Setup function to establish the necessary UE context at the NG-RAN node, including E-RAB context, security key, and UE capabilities. This enables the NG-RAN node to perform RRC signalling to the UE and deliver NAS messages via the RRC interface. The Initial Context Setup procedure may piggyback NAS messages, ensuring in-sequence delivery as per the order of reception from the NAS layer. [13][14][16] The NG-RAN node uses the RRC connection setup to deliver the NAS messages via the RRC message, maintaining the same order as in the INITIAL CONTEXT SETUP REQUEST message. [16]
 
 **Key parameters and conditions.**  
-- NAS-PDU: mandatory; included in the INITIAL UE MESSAGE message as the first UL NAS message received via RRC. [18]  
-- eNB UE S1AP ID: mandatory; allocated by the eNB and included in the INITIAL UE MESSAGE message to uniquely identify the UE at the eNB. [18]  
-- TAI IE: conditional; included if the UE is being registered in a tracking area; indicates the tracking areas for paging. [18]  
-- S-TMSI IE: conditional; included if the eNB receives it from the radio interface. [18]  
-- GUMMEI IE: conditional; included if the eNB receives it and does not support NNSF. [18]  
-- CSG Id IE: conditional; included if RRC connection establishment originates from a CSG cell. [18]  
-- Cell Access Mode IE: conditional; included if RRC connection establishment originates from a hybrid cell. [18]  
-- GW Transport Layer Address IE: conditional; included if the eNB has a L-GW function for LIPA operation or if received in INITIAL UE MESSAGE. [18]  
-- LHN ID IE: conditional; included if present in INITIAL UE MESSAGE and used by MME for LIPA. [18]  
-- Tunnel Information for BBF IE: conditional; included if received and used by MME for BBF operations. [18]  
-- MME Group ID IE: conditional; indicates rerouted message and used by MME for routing. [18]  
-- UE Usage Type IE: conditional; used by DCN to select MME if supported. [18]  
-- DCN ID IE: conditional; used by MME to select DCN if supported. [18]
+- UE Context (e.g. security context, roaming and access restrictions, UE capability information): mandatory; includes UE S1 signalling connection ID, CN assistance information, etc. [13][16]  
+- E-RAB context (Serving GW TEID, QoS information, Correlation ID): mandatory; includes L-GW TEID or GRE key in case of LIPA support or SIPTO@LN. [16]  
+- NAS messages: optional; may be piggy-backed in the INITIAL CONTEXT SETUP REQUEST message; must be delivered in the same order as received in the NAS layer. [16]  
+- CN assistance information: optional; used during inter-eNB mobility. [16]  
 
-**Specifications.**  
-- Stage 2: TS 36.300 v18.8.0 (Rel-18) §19.2.1.3 [15], §19.2.2.3 [19], §8.3.1.1 [16]  
-- Stage 3: TS 38.413 v18.11.0 (Rel-18) §8.3.1.1 [17], §8.5.1.2 [20], §8.6.2.1 [18]
+**Specifications.** Stage 2 TS 36.300 v18.8.0 §19.2.1.3 and §19.2.2.3; Stage 3 TS 38.413 v18.11.0 §8.3.1.1 and §8.6.2.1. [13][14][16][15][17]
 
-**Release and implementation notes.** The procedure may be initiated by the AMF either when a UE-associated logical NG-connection exists or upon receiving the RAN UE NGAP ID IE in an INITIAL UE MESSAGE message. The AMF may be configured to trigger the procedure for all NAS procedures or on a per-NAS procedure basis depending on operator configuration. In cases of NB-IoT and MTC, the first UL NAS message may be received in the RRCEarlyDataRequest message instead of the RRC CONNECTION SETUP COMPLETE message. [18] The handling of optional parameters (e.g., GUMMEI, CSG Id) is conditional and depends on eNB support and received radio interface data. [18] The use of paging assistance data (e.g., recommended cells) is optional and may be applied only if included in the PAGING message. [20] The procedure does not mandate failure handling behavior, allowing either implicit or explicit release of UE context. [19]
+**Release and implementation notes.** The procedure is defined in Release 18. In case of failure, both implicit and explicit release of UE context are allowed, with the eNB ensuring no hanging resources remain. The order of NAS messages in the RRC message must match that in the INITIAL CONTEXT SETUP REQUEST message. [16] The AMF may trigger the procedure for all NAS procedures or on a per-NAS procedure basis based on operator configuration. [15] The use of specific IE fields (e.g., GW Transport Layer Address, LHN ID, MME Group ID) is conditional on support and defined in other 3GPP specifications. [17]
 
 _Search terms (curated): NGAP Paging procedure; Initial UE Message carrying NAS-PDU; Initial Context Setup; recommended cells for paging._
 
@@ -159,7 +139,7 @@ _Search terms (curated): NGAP Paging procedure; Initial UE Message carrying NAS-
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 36.300 v18.8.0; TS 38.300 v18.11.0; TS 37.482 v18.1.0; TS 37.483 v18.6.0; TS 38.401 v18.7.0; TS 38.472 v18.1.0; TS 38.473 v18.11.0; TS 38.474 v18.0.0. Search terms (suggested by the model): CU-DU Split NGRAN Procedures: Network Requested Service Request Procedure; Service Request Procedure; Service Request Message; Initial UE Radio Connection Setup; RRC Setup Request. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 36.300 v18.8.0; TS 38.300 v18.11.0; TS 37.482 v18.1.0; TS 37.483 v18.6.0; TS 38.401 v18.7.0; TS 38.472 v18.1.0; TS 38.473 v18.11.0; TS 38.474 v18.0.0. Search terms (suggested by the model): CU-DU Split NGRAN Procedures: Network Triggered Service Request Procedure; Service Request (NR); RRC Setup Request; N2 Interface Message; N26 Interface Message. Note: the retrieved text does not describe this layer for the procedure.
 
 ## 2 Non access stratum procedure
 
@@ -169,38 +149,34 @@ Searched: TS 36.300 v18.8.0; TS 38.300 v18.11.0; TS 37.482 v18.1.0; TS 37.483 v1
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 23.501 v18.12.0 §5.10; TS 23.501 v18.12.0 §5.2; TS 23.502 v18.14.0 §4.2.9; TS 23.502 v18.14.0 §4.6; TS 23.502 v18.14.0 §4.7; TS 24.301 v18.9.0; TS 24.302 v18.7.0; TS 24.501 v18.14.0 §4.4; TS 24.501 v18.14.0 §5.4.1; TS 24.501 v18.14.0 §5.4.2; TS 24.501 v18.14.0 §5.4.3; TS 24.502 v18.8.0; TS 29.273 v18.6.0; TS 29.503 v18.13.0; TS 29.509 v18.6.0; TS 29.511 v18.3.0; TS 33.401 v18.3.0; TS 33.402 v18.1.0; TS 33.501 v18.12.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): 3GPP TS 38.331; 3GPP TS 38.350; 3GPP TS 38.354; 3GPP TS 38.368. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 23.501 v18.12.0 §5.10; TS 23.501 v18.12.0 §5.2; TS 23.502 v18.14.0 §4.2.9; TS 23.502 v18.14.0 §4.6; TS 23.502 v18.14.0 §4.7; TS 24.301 v18.9.0; TS 24.302 v18.7.0; TS 24.501 v18.14.0 §4.4; TS 24.501 v18.14.0 §5.4.1; TS 24.501 v18.14.0 §5.4.2; TS 24.501 v18.14.0 §5.4.3; TS 24.502 v18.8.0; TS 29.273 v18.6.0; TS 29.503 v18.13.0; TS 29.509 v18.6.0; TS 29.511 v18.3.0; TS 33.401 v18.3.0; TS 33.402 v18.1.0; TS 33.501 v18.12.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): 3GPP TS 38.331; 3GPP TS 38.332; 3GPP TS 38.333; 3GPP TS 38.334; 3GPP TS 3-38.335. Note: the retrieved text does not describe this layer for the procedure.
 
 #### 2.1.2 Registration
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0; TS 23.272 v18.0.0; TS 23.316 v18.7.0; TS 23.402 v18.3.0; TS 23.501 v18.12.0 §5.3.2; TS 23.501 v18.12.0 §5.3.3; TS 23.502 v18.14.0 §4.12.2; TS 23.502 v18.14.0 §4.2.2; TS 24.301 v18.9.0; TS 24.302 v18.7.0; TS 24.501 v18.14.0 §5.5; TS 24.502 v18.8.0; TS 29.273 v18.6.0; TS 29.503 v18.13.0; TS 29.507 v18.8.0; TS 29.518 v18.15.0; TS 36.413 v18.4.0; TS 38.413 v18.11.0. Search terms (suggested by the model): 3GPP TS 24.501; 3GPP TS 24.301; 3GPP TS 24.502; 3GPP TS 24.384; 3GPP TS 24.503. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0; TS 23.272 v18.0.0; TS 23.316 v18.7.0; TS 23.402 v18.3.0; TS 23.501 v18.12.0 §5.3.2; TS 23.501 v18.12.0 §5.3.3; TS 23.502 v18.14.0 §4.12.2; TS 23.502 v18.14.0 §4.2.2; TS 24.301 v18.9.0; TS 24.302 v18.7.0; TS 24.501 v18.14.0 §5.5; TS 24.502 v18.8.0; TS 29.273 v18.6.0; TS 29.503 v18.13.0; TS 29.507 v18.8.0; TS 29.518 v18.15.0; TS 36.413 v18.4.0; TS 38.413 v18.11.0. Search terms (suggested by the model): Registration Procedure; Registration Request; Registration Accept; Registration Update; Network Initiated Service Request. Note: the retrieved text does not describe this layer for the procedure.
 
 #### 2.1.3 Mobility
 
-**Purpose.** This layer manages the UE's transition from 5GMM-IDLE to 5GMM-CONNECTED mode by initiating the service request procedure when the UE receives a paging request or a notification from the network, or when uplink data or signalling is pending. It ensures that the UE establishes a NAS signalling connection and radio and S1 bearers as required. [21]
+**Purpose.** The mobility layer in the Network Triggered Service Request Procedure is responsible for initiating paging of the UE when the network needs to deliver downlink signalling or user data to a UE in 5GMM-IDLE mode over 3GPP access. It ensures the UE is brought from CM-IDLE to CM-CONNECTED to establish a NAS connection and enable service delivery. [18]
 
-**Network functions and interfaces.** The AMF (Access and Mobility Management Function) interacts with the UE via the N1 NAS interface to initiate or receive the service request procedure. [22]
+**Network functions and interfaces.** The AMF initiates the procedure and interacts with the UE via the N1 NAS interface. The AMF uses the Namf_Communication_N1N2MessageTransfer service operation to trigger the service request. [19]
 
 **Message flow.**  
-1. UE -> AMF: SERVICE REQUEST (Service type, UE request type, 5G-S-TMSI, Uplink data status IE, PDU session status IE, Paging restriction IE) [23]  
+1. AMF -> UE: Paging Request (via N1 NAS) ([19])  
+2. UE -> AMF: SERVICE REQUEST message ([20])  
 
-**Mechanisms.** The service request message is sent by the UE to request the establishment of a NAS signalling connection and radio and S1 bearers. The AMF initiates paging when downlink signalling or user data is pending and no paging restriction is applied. If the UE is in 5GMM-IDLE mode and receives a paging request, it triggers the service request procedure. The AMF may also trigger the procedure when the UE receives a notification of non-3GPP access or when uplink data or signalling is pending. [21]
+**Mechanisms.** The mobility layer relies on the paging procedure initiated by the AMF to trigger the UE from CM-IDLE to CM-CONNECTED. This paging is triggered when the network has downlink signalling or user data pending for a UE in 5GMM-IDLE mode, and there is no paging restriction applied. The paging mechanism ensures the UE is activated to receive the service request message. [18] The SERVICE REQUEST message from the UE is the response to this activation, initiating the NAS connection setup. [20]
 
 **Key parameters and conditions.**  
-- Service type: mandatory; indicates whether the request is for signalling or mobile terminated services. [23]  
-- UE request type: mandatory; set to "NAS signalling connection release" or "Rejection of paging" depending on context. [23]  
-- 5G-S-TMSI: mandatory; included in the SERVICE REQUEST message. [23]  
-- Uplink data status IE: conditional; included only if the UE has pending user data for active PDU sessions or is outside the LADN service area. [23]  
-- Paging restriction IE: optional; may include the UE's preference for paging restrictions. [23]  
-- PDU session status IE: optional; indicates active PDU sessions not in inactive state. [23]  
+- Paging restriction type: conditional; set to "All paging is restricted", "All paging is restricted except for voice service", "All paging is restricted except for specified PDU session(s)", or "All paging is restricted except for voice service and specified PDU session(s)" — determines whether paging is allowed based on the pending data type or PDU session. [18]  
+- Service type in SERVICE REQUEST message: mandatory; set to "signalling" or "mobile terminated services" depending on context. [21]  
+- Uplink data status IE: conditional; included only if the UE has pending user data for active PDU sessions, and the S-NSSAI is allowed in the UE's allowed or partially allowed NSSAI list. [21]  
 
-**Specifications.** Stage 3 TS 24.301 v18.9.0 (Rel-18) §8.2.25 Service request; Stage 3 TS 24.501 v18.14.0 (Rel-18) §5.6.1.8, §5.6.1.2.1, §5.6.2.2.1 General. [24][23][22]
+**Specifications.** Stage 2 TS 23.502 v18.14.0 (Rel-18) §4.2.3.3 and Stage 3 TS 24.501 v18.14.0 (Rel-18) §5.6.2.2.1. [18][19]
 
-**Release and implementation notes.** The procedure can be triggered by the network via paging or notification, and the AMF may choose between paging and notification based on implementation. In NB-N1 mode, the service request is restricted when the number of active PDU sessions exceeds the UE's supported maximum or when user-plane resources are already at capacity. The handling of multiple service request messages or conflicting information elements is implementation-dependent. [21]
-
-_Check: 1 line(s) removed; unverified terms: NOT_COVERED, SERVICE ACCEPT (not found in the sources)._
+**Release and implementation notes.** The procedure applies to all indexed releases. The handling of paging restrictions and the conditions under which paging is allowed are defined in the specification, but the implementation of the exact conditions for PDU session inclusion in the Uplink data status IE is left to implementation. [21] The network may initiate the procedure over 3GPP access even when the UE is in non-3GPP access, if simultaneously registered over both accesses. [19]
 
 _Search terms (curated): SERVICE REQUEST message; 5GMM paging procedure; CM-IDLE to CM-CONNECTED; Service Accept._
 
@@ -208,7 +184,7 @@ _Search terms (curated): SERVICE REQUEST message; 5GMM paging procedure; CM-IDLE
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0; TS 29.517 v18.11.0. Search terms (suggested by the model): Event Exposure Procedure; Service Request Procedure; Mobility Management Procedure; Network Requested Service Request Message; UE Capability Information. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0; TS 29.517 v18.11.0. Search terms (suggested by the model): Event Exposure Trigger; Mobility Management Procedure; Service Request Trigger; Network Initiated Service Request; UE Context Update. Note: the retrieved text does not describe this layer for the procedure.
 
 ### 2.2 Session management procedures
 
@@ -216,214 +192,149 @@ Searched: TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0; TS 29.517 v18
 
 ##### 2.2.1.1 Session setup
 
-**Purpose.** This layer enables the activation of the user plane connection for a PDU session by the NF Service Consumer (e.g. AMF) requesting the SMF to establish a N3 tunnel between the 5G-AN and UPF, including the transport layer address and tunnel endpoint for uplink traffic. It ensures the user plane connectivity is set to ACTIVATING during establishment and updates the UPF accordingly if the session was previously activated. [25]
+**Purpose.** This layer enables the activation of the user plane connection for a PDU session by the SMF upon a network-triggered service request, establishing a N3 tunnel between the 5G-AN and UPF. It ensures the user plane resources are set up as part of the session setup process when the UE is in CM-CONNECTED mode. [22]
 
-**Network functions and interfaces.** The AMF (NF Service Consumer) interacts with the SMF via the [unverified: Nsmf_PDUSession service operation] over the N11 interface. [IM]
+**Network functions and interfaces.** The AMF (as NF Service Consumer) sends a request to the SMF via the N11 Namf_Communication interface, which is used to transfer N2 SM information to the 5G-AN. The SMF then uses the Nsmf_PDUSession service operation to manage the PDU session context. [23][24]
 
 **Message flow.**  
 
-**Mechanisms.** The procedure relies on the [unverified: Nsmf_PDUSession service operation] to transfer the request and response between the AMF and SMF, and on the Update SM Context service operation to propagate the updated session state to the AMF. The N2 SM information is used to instruct the 5G-AN to assign resources for the PDU session, including the uplink termination point via the UPF’s GTP-U F-TEID. [26]
+**Mechanisms.** The procedure relies on the N1N2MessageTransfer mechanism to transfer N2 SM information from the SMF to the AMF, which is then used to request the 5G-AN to assign resources for the PDU session. This mechanism enables the establishment of the N3 tunnel between the 5G-AN and UPF. The [unverified: Nsmf_PDUSession_UpdateSMContext] service operation is used to update the SM context with the new user plane connection state and associated N2 SM information, ensuring the SMF maintains accurate session state. [23]
 
 **Key parameters and conditions.**  
-- upCnxState: mandatory; set to ACTIVATING during activation request [25]  
-- user location and access type: optional; included if modified [25]  
-- indication of UE inside/outside LADN: conditional; only if the DNN corresponds to a LADN [25]  
-- access type for re-activation: mandatory for MA-PDU sessions; specifies the access type over which registration or service request was received [25]  
-- MO Exception Data Counter: conditional; included only if UE accessed network via "MO exception data" RRC cause [25]  
-- n3gPathSwitchExecutionInd IE: conditional; included only if AMF receives the indication and SMF supports non-3GPP path switching [25]  
+- upCnxState: mandatory; set to ACTIVATING during activation of user plane connection; must be updated if the PDU session is already activated, in which case the SMF deletes N3 tunnel information and updates the UPF accordingly [22]  
+- N2 SM information: mandatory; includes transport layer address and tunnel endpoint for uplink termination point; required to request 5G-AN to assign resources [22]  
+- n3gPathSwitchExecutionInd IE: conditional; included only if the AMF receives the indication "Non-3GPP access path switching while using old AN resources" and the SMF supports non-3GPP path switching [22]  
+- "MO Exception Data Counter": conditional; included only if the UE accessed the network using "MO exception data" RRC establishment cause [22]
 
-**Specifications.** Stage 2 TS 23.501 v18.12.0 (Rel-18) §5.6.13; Stage 3 TS 29.502 v18.12.0 (Rel-18) §5.2.2.3.2.2 and §5.2.2.3.2.1 [25][26]  
+**Specifications.** Stage 2 TS 23.502 [25] §5.2.2.3.2.2 and §5.2.2.3.2.1; Stage 3 TS 29.502 [25] §5.2.2.3.2.1 and §5.2.2.3.2.2; Stage 3 TS 29.518 [25] §A.2 Namf_Communication API. [22][25][23][24]
 
-**Release and implementation notes.** The procedure applies to all indexed releases. For always-on PDU sessions, the SMF determines eligibility based on local policies and S-NSSAI area restrictions, and may reactivate the session upon UE entry into the NS-AoS of the S-NSSAI. [27]
+**Release and implementation notes.** The procedure applies to all indexed releases of 5G; the activation of user plane connection is required for always-on PDU sessions during transitions from CM-IDLE to CM-CONNECTED mode, and the SMF must reactivate such sessions when the UE enters the NS-AoS of the S-NSSAI. [26]
 
-_Check: 2 line(s) removed; unverified terms: Nsmf_PDUSession service operation (not found in the sources)._
+_Check: 2 line(s) removed; unverified terms: Nsmf_PDUSession_UpdateSMContext, N1N2MessageTransfer request with N2 SM Information, Nsmf_PDUSession_UpdateSMContext service operation response with upCnxState set to ACTIVATING (not found in the sources)._
 
 _Search terms (curated): Namf_Communication_N1N2MessageTransfer; user plane activation of PDU sessions; Nsmf_PDUSession_UpdateSMContext._
 
 ##### 2.2.1.2 Session policy
 
-**Purpose.** The session policy layer enables the PCF to provide policy and charging control decisions to the SMF in response to policy control triggers related to session management, including the creation, update, and deletion of SM Policy Associations. It supports dynamic policy provisioning and enforcement for PDU sessions, including QoS, traffic control, and usage monitoring. [28]
+**Purpose.** The session policy layer in the Network Triggered Service Request Procedure enables the SMF to request policy updates from the PCF when a policy control trigger condition is met, and receives policy decisions such as session rules, PCC rules, and QoS decisions in response. It facilitates dynamic policy enforcement based on trigger events or errors. [27]
 
-**Network functions and interfaces.** The PCF (Policy and Charging Function) and the SMF (Session Management Function) interact via the N7 reference point using the Npcf_SMPolicyControl service. [28][IM]
+**Network functions and interfaces.** The SMF (Network Function) initiates the procedure by invoking the Npcf_SMPolicyControl_Update service operation to the PCF (Network Function) via the N7 interface using the Npcf_SMPolicyControl service. [28]
 
 **Message flow.**  
-1. SMF -> PCF: Npcf_SMPolicyControl_Create (request for creation of SM Policy Association) [29]  
-2. PCF -> SMF: Npcf_SMPolicyControl_UpdateNotify (provision of updated policies or deletion of SM Policy Association) [30]  
-3. SMF -> PCF: Npcf_SMPolicyControl_Update (request for update of session management policies when trigger condition is met) [31]  
-4. PCF -> SMF: Npcf_SMPolicyControl_UpdateNotify (response with updated policies or deletion of policy association) [30]  
+1. SMF -> PCF: Npcf_SMPolicyControl_Update (<key parameters>) [29]  
 
-**Mechanisms.** The session policy layer relies on the Npcf_SMPolicyControl_Create service operation to initiate a SM Policy Association between the SMF and PCF. It uses the Npcf_SMPolicyControl_UpdateNotify service operation to deliver updated policies or trigger deletion of the policy association. Policy decisions are encoded in the SmPolicyDecision data structure, which includes session rules, PCC rules, QoS decisions, and traffic control decisions. These mechanisms enable dynamic policy enforcement and adaptation to session management triggers. [28][32][30]
+**Mechanisms.** The procedure relies on the Npcf_SMPolicyControl_Update service operation to request policy updates when a trigger condition is met or a PCC rule error occurs. The PCF responds with policy decisions encoded in the SmPolicyDecision data structure, which may include session rules, PCC rules, QoS decisions, and traffic control decisions. These policy decisions are used to configure session management policies for the PDU session. [30][29]
 
 **Key parameters and conditions.**  
-- SmPolicyDecision: mandatory; contains policy decisions such as session rules, PCC rules, QoS decisions, and traffic control decisions; encoded in the "sessRules", "pccRules", "qosDecs", "traffContDecs", "umDecs", "qosMonDecs", "conds", "qosChars", and other attributes as defined in clause 4.2.6. [32]  
-- Trigger condition: conditional; only applied when a policy control request trigger related to session management is met; the trigger may include RAT change or other session-related events. [28]  
-- UpdateNotify: mandatory when PCF initiates policy update or deletion; may include new policy data or indication of deletion. [30]  
-- EMDBV feature: conditional; if supported, PCF uses extMaxDataBurstVol attribute for values >4095 Bytes; otherwise, uses maxDataBurstVol. [29]  
-- VPLMN Specific Offloading Policy: conditional; may be updated or removed if HR-SBO feature is supported and new VPLMN offload information is received. [33]  
+- SmPolicyUpdateContextData: optional; may include IPv4 address domain identity in the "ipDomain" attribute. [29]  
+- vplmnOffloadInfos or vplmnDlAmbr: optional; provided if the HR-SBO feature is supported and new VPLMN offloading policy information is received. [29]  
+- PCC rule error: conditional; if reported, triggers a policy update request. [29]  
+- Trigger event coherence: conditional; if the session information after a trigger is incoherent with previous session information, the request is rejected. [29]  
 
-**Specifications.** Stage 2 TS 23.503 v18.12.0 (Rel-18) §5.3.2; Stage 3 TS 29.512 v18.13.0 (Rel-18) §4.2.2.1, §4.2.3.1, §4.2.4.1, §4.2.6.1. [28][29][30][32][33]
+**Specifications.** Stage 2 TS 23.502; Stage 3 TS 29.512 §4.2.1, §4.2.2, §4.2.4.1, §4.2.4.2, §4.2.6.1. [27][28][29]
 
-**Release and implementation notes.** In this release, network slice usage control information provisioning/update/removal is not supported in roaming scenarios. The PCF may reject requests due to incoherent session information, conflicting packet filters, or missing parameters, and must return appropriate HTTP error responses with cause codes. The feature "ES3XX" may trigger an HTTP redirect if supported. [33][31]
+**Release and implementation notes.** In this release, network slice usage control information provisioning/update/removal by the PCF is not supported in roaming scenarios. The PCF may reject requests due to incoherent session information, conflicting packet filters, or rejected traffic mapping filters, and must send appropriate HTTP error responses with cause codes. [29]
 
-_Search terms (suggested by the model): Session-Initiation-Request; Session-Modification-Request; Session-Release-Request; Session-Description-Message; Policy-and-Enforcement-Point-Interaction._
+_Search terms (suggested by the model): Session-Initiation-Request; Session-Modification-Request; Session-Release-Request; Session-Description-Information; Policy-and- Charging- Control-Information._
 
 ##### 2.2.1.3 Event exposure
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 29.508 v18.11.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): Event Exposure Request; Event Exposure Response; Service Request; Service Accept; Session Management Information Exchange. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 29.508 v18.11.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): Event Exposure Request; Event Exposure Response; Service Request; Session Management Information; Service Request Acknowledge. Note: the retrieved text does not describe this layer for the procedure.
 
 #### 2.2.2 Data path
 
 ##### 2.2.2.1 GTPU tunnel setup
 
-**Purpose.** The GTPU tunnel setup layer establishes and manages data forwarding tunnels between the (R)AN and UPF over the N3 interface, enabling downlink data transport for a PDU Session. It ensures that when a PDU Session is activated, a tunnel is established to forward data, and when the UP connection is deactivated, buffering and tunnel reconfiguration are managed to maintain data continuity. [34]
+**Purpose.** The GTPU tunnel setup layer enables the forwarding of downlink data from the (R)AN to the UPF by establishing data forwarding tunnels over the N3 interface, ensuring that buffered downlink packets are transferred between UPFs when the PDU Session is reactivated or when the UP connection state changes. This layer supports continuity of data delivery during mobility and session state transitions. [31]
 
-**Network functions and interfaces.** The UPF and the (R)AN are involved via the N3 interface. The UPF may also establish tunnels between UPFs over the N9 interface when multiple UPFs are involved in a PDU Session. [34]
+**Network functions and interfaces.** The UPF and the SMF are involved, with the SMF instructing the UPF to manage buffering and tunneling via the N4 interface. The UPF manages the data forwarding tunnel over the N3 interface between itself and the PDU Session Anchor UPF. [31]
 
 **Message flow.**  
-2. (R)AN -> UPF: Downlink Data Notification (upon receipt of downlink data for a UE in connected mode without a corresponding downlink bearer) [35]  
+2. UPF -> SMF: Downlink Data Report (via N4) indicating the PDR for the first arriving or discarded downlink packet [32]  
 
-**Mechanisms.** The layer relies on [unverified: N3 tunnel activation] to establish a data path between the (R)AN and UPF. This tunnel enables downlink data transport when the UP connection is active. When the UP connection is deactivated, the UPF buffers downlink data and maintains the tunnel to forward buffered packets to the PDU Session Anchor UPF when a new UPF is allocated or when the UP connection is deactivated. [34]  
+**Mechanisms.** Buffering of downlink data at the UPF allows the UPF to store packets when the PDU Session is deactivated, and the UPF reports the arrival or discard of packets to the SMF via a Downlink Data Report message over N4. This mechanism ensures that downlink data is not lost and is delivered when the PDU Session is reactivated. The data forwarding tunnel over N9 enables the transfer of buffered packets from an old UPF to a newly allocated UPF when the PDU Session is reactivated. [32][31]  
 
 **Key parameters and conditions.**  
-- Downlink Data Notification: mandatory when downlink data arrives for a UE in connected mode without a corresponding downlink bearer; optional if the SGW receives an Error Indication or during network triggered service restoration. [35]  
+- Buffering instruction: conditional; depends on SMF configuration and policy (e.g., reporting arrival of first packet or first discarded packet) [32]  
+- Downlink Data Report: mandatory when first packet arrives or when a packet is discarded; sent via N4 with PDR identifier [32]  
+- Data forwarding via N9: conditional; activated when a new UPF is allocated and the PDU Session is reactivated [31]  
 
-**Specifications.** Stage 2 TS 23.501 v18.12.0 (Rel-18) §5.8.2.10 UP Tunnel Management; Stage 3 TS 29.244 v18.10.0 (Rel-18) §5.18.1 General. [34]  
+**Specifications.** Stage 2 TS 23.501 v18.12.0 (Rel-18) §5.8.2.19.2 [32]; Stage 2 TS 23.501 v18.12.0 (Rel-18) §5.8.2.10 [31]; Stage 3 TS 29.244 v18.10.0 (Rel-18) §6.3.5.2 [33]  
 
-**Release and implementation notes.** The enhanced PFCP association release feature (EPFAR) is supported only when both CP and UP functions support it, and it is not used when the MPAS feature is active unless it is the last PFCP association between the UPF and any SMF in the SMF set. [36]  
+**Release and implementation notes.** The buffering and tunneling behaviour is defined in Rel-18 and may be configured based on timers or amount of data; the SMF decides whether buffering timers or data amounts are handled by the UPF or SMF. The data forwarding via N9 is triggered only when a new UPF is allocated and the PDU Session is reactivated. [32][31]
 
-[unverified: NOT_COVERED]: The sources do not describe the buffering of downlink data at UPF, the PFCP Session Report Request, or the [unverified: N3 tunnel activation] mechanism in the context of the GTPU tunnel setup layer within the Network Requested Service Request Procedure.
-
-_Check: 3 line(s) removed; unverified terms: NOT_COVERED, N3 tunnel activation, Data forwarding tunnel establishment (not found in the sources)._
+_Check: 2 line(s) removed; unverified terms: Buffering instruction for downlink packets, Data forwarding via N9 tunnel when a new UPF is allocated to terminate the N3 connection, transferring buffered downlink packets from the old UPF to the new UPF (not found in the sources)._
 
 _Search terms (curated): downlink data notification; buffering of downlink data at UPF; PFCP Session Report Request; N3 tunnel activation._
 
 ##### 2.2.2.2 QoS
 
-**Purpose.** The QoS layer in the Network Requested Service Request Procedure ensures that user plane traffic is differentiated and treated according to specified quality of service requirements within a PDU Session. It establishes, manages, and releases QoS Flows based on authorized QoS profiles and policies, enabling fine-grained control over traffic treatment at the flow level. [37][38][39]
+_Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-**Network functions and interfaces.** The SMF determines the authorized QoS of a QoS Flow using PCC rules and notifies the PCF if the QoS Flow is removed or if Guaranteed Bit Rate (GFBR) can no longer be guaranteed. The SMF provides QoS profiles and rules to the NG-RAN via the N2 interface, and the PCF may provide PDU Set QoS Parameters to the SMF as part of the QoS profile. The QoS Flow is controlled by the SMF and managed through the PDU Session Establishment and Modification procedures. [37][38][39]
-
-**Message flow.**  
-1. SMF -> NG-RAN: QoS Flow Establishment Request (QFI, 5QI, ARP, GFBR, MFBR, Maximum Packet Loss Rate, Delay Critical Resource Type, Notification Control) [38][39]  
-2. NG-RAN -> UE: RRCReconfiguration (QFI to DRB mapping rule) [40]  
-3. UE -> NG-RAN: RRCReconfigurationComplete [40]  
-4. NG-RAN -> SMF: PDU SESSION RESOURCE MODIFY RESPONSE (QFI, QoS Flow Release) [40]
-
-**Mechanisms.** The QoS layer relies on QoS Flow Establishment to set up flows with specific QoS parameters such as 5QI, ARP, GFBR, MFBR, and Maximum Packet Loss Rate, which are derived from authorized QoS and policy rules. The PCC framework enables dynamic control of QoS reservation procedures, allowing for downgrading or upgrading of requested QoS during UE-initiated flow establishment or modification. QoS Flow Management is implemented through the SMF, which maintains QoS profiles and rules and associates them with PDU Sessions, enabling enforcement of QoS at the QoS Flow level. QoS Flow Release is triggered when the SMF detects removal of a QoS Flow or when GFBR can no longer be guaranteed, and the NG-RAN performs the actual release via RRC signaling to the UE. [37][38][39][40]
-
-**Key parameters and conditions.**  
-- QFI: mandatory; unique within a PDU Session; may be dynamically assigned or equal to 5QI [38]  
-- 5QI: mandatory; used to identify QoS Flow and determine QoS parameters [38][39]  
-- ARP: mandatory; specifies priority and preemption behavior [39]  
-- GFBR: conditional; only applies to GBR QoS Flows; provided for GBR flows in both UL and DL [39]  
-- MFBR: conditional; only applies to GBR QoS Flows; provided for GBR flows in both UL and DL [39]  
-- Maximum Packet Loss Rate: conditional; only provided for GBR QoS flows belonging to voice media [39]  
-- Delay Critical Resource Type: mandatory for GBR QoS flows [39]  
-- Reflective QoS Attribute (RQA): optional; indicates traffic subject to reflective QoS at NAS level [39]
-
-**Specifications.** Stage 2 TS 23.503 v18.12.0 (Rel-18) §4.3.3.2.2; Stage 2 TS 23.501 v18.12.0 (Rel-18) §5.7.1.1; Stage 3 TS 29.244 v18.10.0 (Rel-18) §5.4.4; Stage 3 TS 38.300 v18.11.0 (Rel-18) §12.1; Stage 3 TS 29.513 v18.9.0 (Rel-18) §B.4.2 [37][38][41][39][42]
-
-**Release and implementation notes.** The QoS Flow level control and enforcement mechanisms are defined in Rel-18 and are consistent across all indexed releases. The handling of GBR and non-GBR QoS Flows is specified, and the use of QFI as the finest granularity of QoS differentiation is mandatory. The PCC framework's ability to support QoS control in the presence of NAT devices is specified, but implementation details are left to the vendor. [37][38][39]
-
-_Search terms (suggested by the model): QoS Flow Establishment; QoS Flow Release; QoS Flow Management; QoS Parameter Configuration; QoS Flow Level Control._
+Searched: TS 23.203 v18.0.0; TS 23.501 v18.12.0 §5.7; TS 23.502 v18.14.0 §4.14.1; TS 23.502 v18.14.0 §4.3.3; TS 23.503 v18.12.0; TS 24.301 v18.9.0; TS 24.501 v18.14.0 §6.2.5; TS 29.212 v18.2.0; TS 29.213 v18.0.0; TS 29.244 v18.10.0; TS 29.274 v18.8.0; TS 29.512 v18.13.0; TS 29.513 v18.9.0; TS 37.324 v18.0.0; TS 38.300 v18.11.0; TS 38.415 v18.2.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): QoS Flow Establishment; QoS Flow Release; QoS Flow Management; QoS Parameter Configuration; QoS Flow Level Indication. Note: the retrieved text does not describe this layer for the procedure.
 
 ##### 2.2.2.3 Policy enforcement
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 23.203 v18.0.0; TS 23.214 v18.0.0; TS 23.501 v18.12.0 §5.14; TS 23.501 v18.12.0 §5.8.2; TS 23.502 v18.14.0 §4.16.5; TS 23.502 v18.14.0 §4.4.2; TS 23.503 v18.12.0; TS 23.548 v18.10.0; TS 29.212 v18.2.0; TS 29.244 v18.10.0; TS 29.512 v18.13.0; TS 29.513 v18.9.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): Policy Control Information; Policy and Charging Rules Enforcement; Policy Control Message; Service Request; Policy Enforcement Decision. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 23.203 v18.0.0; TS 23.214 v18.0.0; TS 23.501 v18.12.0 §5.14; TS 23.501 v18.12.0 §5.8.2; TS 23.502 v18.14.0 §4.16.5; TS 23.502 v18.14.0 §4.4.2; TS 23.503 v18.12.0; TS 23.548 v18.10.0; TS 29.212 v18.2.0; TS 29.244 v18.10.0; TS 29.512 v18.13.0; TS 29.513 v18.9.0; TS 23.007 v18.5.0; TS 23.401 v18.8.0; TS 23.527 v18.6.0. Search terms (suggested by the model): Policy Control Information; Policy and Charging Rules Function (PCRF) Interaction; Policy Enforcement Point (PEP) Interface; Service Request Message; Policy Decision Message. Note: the retrieved text does not describe this layer for the procedure.
 
 ### 2.3 5G core network service interfaces
 
 _Not found in the retrieved text._ This layer takes part in every system procedure, so the mapped clauses or the layer hints probably do not reach the text that describes it.
 
-Searched: TS 29.500 v18.10.0; TS 29.501 v18.7.0; TS 29.504 v18.13.0; TS 29.510 v18.11.0; TS 29.520 v18.15.0; TS 29.522 v18.13.0. Search terms (suggested by the model): 3GPP TS 23.501; 3GPP TS 29.511; 3GPP TS 29.513; 3GPP TS 29.514; 3GPP TS 29.515. Note: the retrieved text does not describe this layer for the procedure.
+Searched: TS 29.500 v18.10.0; TS 29.501 v18.7.0; TS 29.504 v18.13.0; TS 29.510 v18.11.0; TS 29.520 v18.15.0; TS 29.522 v18.13.0. Search terms (suggested by the model): 3GPP TS 23.501; 3GPP TS 29.513; 3GPP TS 29.514; 3GPP TS 29.515; 3GPP TS 29.516. Note: the retrieved text does not describe this layer for the procedure.
 
 ## 3 Service layer procedure
 
 ### 3.1 Ims service layer procedures
 
-**Applicable to this procedure.** The IMS Service Layer procedures, specifically the S-CSCF handling of UE-originating requests, determine the served user identity, verify service subscription, apply initial filter criteria, and forward the request to the appropriate application server, as described in [1] and [2].
+**Not applicable, according to the indexed specifications.** The sources describe the handling of UE-originating requests and the S-CSCF's role in filtering and routing based on initial filter criteria, but do not mention any mechanism or layer related to a "Network Triggered Service Request Procedure" involving the IMS service layer procedures.
 
-**Purpose.** This layer determines the served user identity and checks whether the request matches subscribed services and initial filter criteria, then forwards the request to the appropriate application server based on service profile matching and route decisions. [1][2]
-
-**Network functions and interfaces.** The S-CSCF and the Application Server via the ISC interface. [1][2]
-
-**Message flow.**  
-1. UE -> S-CSCF: SIP INVITE request (with public user identity, SDP, and optional unauthenticated ICSI value) [43][1][2]  
-2. S-CSCF -> Representative AS: SIP INVITE request (with public user identity and service content) [43]  
-3. Representative AS -> AS#1: SIP INVITE request (with user allocation information; if no allocation, allocates one) [43]  
-5. UE -> S-CSCF: SIP INVITE request (same dialog) [43]  
-6. S-CSCF -> AS#1: SIP INVITE request (via Route information in request) [43]  
-
-**Mechanisms.** The S-CSCF determines the served user identity from one of the information elements and verifies if the public user identity is barred. If barred, it responds with a 4xx error code. It checks whether the request matches a subscribed service (SDP and content match) and whether any unauthenticated ICSI value is part of the subscribed services and consistent with the request. If the request contains an unauthenticated ICSI value, it is removed. If no unauthenticated ICSI value or it is not part of subscribed services, the S-CSCF may reject the request or proceed without a service identifier or choose one from the subscribed set. If the request is related to an IMS communication service, an authenticated ICSI value is included. The S-CSCF applies initial filter criteria in priority order, forwards the request to the appropriate application server if matched, and if no criteria apply, forwards the request downstream based on route decision. If contact to the application server fails, the S-CSCF uses "default handling" from the filter criteria to determine whether to terminate or continue the call. [1][2]
-
-**Key parameters and conditions.**  
-- Public user identity: mandatory; used to determine served user and verify barring status [1][2]  
-- SDP and other content: mandatory; used to check subscription service match [1][2]  
-- Unauthenticated ICSI value: conditional; if present, must be consistent with subscribed services and SDP content [1][2]  
-- Authenticated ICSI value: conditional; included only if request is related to an IMS communication service [1][2]  
-- Initial filter criteria: mandatory; stored locally at S-CSCF for registered users; downloaded from HSS for unregistered users [1][2]  
-- Route decision: conditional; applied if no initial filter criteria match [1][2]  
-
-**Specifications.** Stage 2: TS 23.218 v18.0.0 (Rel-18) §6.4.1, §6.4.2 [1][2]; Stage 3: TS 24.229 v18.11.0 (Rel-18) §5.1.3.1, §5.1.6.8.1 [44][45]  
-
-**Release and implementation notes.** The handling of initial filter criteria and default behaviour on application server contact failure is operator-dependent. The S-CSCF may reject a request if content does not match a subscribed service, or proceed without a service identifier as an operator option. The use of the "default handling" in case of contact failure is default behaviour if not specified in filter criteria. [1][2]
-
-_Check: 2 line(s) removed; unverified terms: SIP 200 OK response (not found in the sources)._
-
-_Search terms (suggested by the model): IMS Service Request; UE-Initiated Service Request; Service Request Message; Service Request Procedure; SIP INVITE._
+Searched: TS 23.167 v18.2.0; TS 23.216 v18.0.0; TS 23.218 v18.0.0; TS 23.221 v18.0.0; TS 23.228 v18.12.0; TS 23.292 v18.0.0; TS 23.501 v18.12.0 §5.16.3; TS 23.501 v18.12.0 §5.16.4; TS 23.502 v18.14.0 §4.13.4; TS 23.502 v18.14.0 §4.13.6; TS 24.229 v18.11.0; TS 24.292 v18.0.0; TS 26.114 v18.13.0; TS 29.214 v18.4.0; TS 29.514 v18.13.0. Search terms (suggested by the model): IMS Service Request; UE-Initiated Service Request; Network-Initiated Service Request; Service Request Message; SIP Invite.
 
 ### 3.2 Location procedures
 
-**Applicable to this procedure.** The "Location procedures" layer is used in the "Network Requested Service Request Procedure" to initiate and manage the location determination process by invoking services such as Nlmf_Location_DetermineLocation towards the LMF, and Namf_Location_ProvidePositioningInfo towards the AMF, as described in [3] and [4].
+**Applicable to this procedure.** The "Location procedures" layer is used in the Network Triggered Service Request Procedure to establish a signalling connection with the UE when the UE is in CM IDLE state, as defined in clause 4.2.3.3 of TS 23.502 , and to request the current location of the UE via the Nlmf_Location_DetermineLocation service operation, as described in [1] and [2].
 
-**Purpose.** The Location procedures layer enables the retrieval of a current location estimate for a target UE by initiating a sequence of service operations across network functions, including retrieving UE identity, establishing a signalling connection if needed, and requesting location via an LMF. It ensures the location is determined using appropriate positioning methods and is returned to the LCS client with accuracy and quality-of-service information. [3]
+**Purpose.** This layer enables the network to request and obtain the current location of a UE when a location service is triggered by the network, particularly in scenarios such as emergency services or regulatory location requests. It initiates the necessary signaling to establish a connection with the UE and coordinates with the LMF to determine the UE’s location using positioning procedures. [1]
 
-**Network functions and interfaces.** The GMLC initiates the request to the UDM via Nudm_UECM_Get; the GMLC then invokes Namf_Location_ProvidePositioningInfo to the AMF; the AMF selects an LMF and invokes Nlmf_Location_DetermineLocation to request location; the LMF performs positioning and returns the result to the AMF, which then forwards it to the GMLC. [3]
+**Network functions and interfaces.** The GMLC interacts with the UDM via the Nudm_SubscriberDataManagement service to retrieve subscriber data. The GMLC then invokes the Namf_Location_ProvidePositioningInfo service operation with the AMF to request UE location. The AMF selects an LMF and invokes the Nlmf_Location_DetermineLocation service operation to determine the UE’s location. [1]
 
 **Message flow.**  
-1. External LCS client -> GMLC: Nudm_UECM_Get service operation (GPSI or SUPI of target UE, QoS, UE unaware indication, Supported GAD shapes) [3]  
-2. GMLC -> UDM: Nudm_UECM_Get service operation (GPSI or SUPI of target UE) [3]  
-3. UDM -> GMLC: Nudm_UECM_Get Response (network addresses of current serving AMF) [3]  
-4. GMLC -> AMF: Namf_Location_ProvidePositioningInfo service operation (SUPI, client type, QoS, UE unaware indication, Supported GAD shapes) [3]  
-5. AMF -> UE (if UE in CM_IDLE and UE unaware indication not included): Network triggered Service Request procedure (as defined in clause 4.2.3.3 of TS 23.502) [3]  
-6. AMF -> LMF: Nlmf_Location_DetermineLocation service operation (LCS Correlation identifier, serving cell identity of Primary Cell, Primary Cell in Secondary RAN node if available, client type, UE supports LPP indication, QoS, UE Positioning Capability, UE unaware indication, Supported GAD shapes, AMF identity if procedures in 6.11.1 or 6.11.2 are used)   
-7. LMF -> AMF: Nlmf_Location_DetermineLocation Response (LCS Correlation identifier, location estimate, age, accuracy, positioning method, timestamp)   
-8. AMF -> GMLC: Namf_Location_ProvidePositioningInfo Response (location estimate, age, accuracy, positioning method, timestamp)   
-9. GMLC -> External LCS client: Location service response (location estimate, age, accuracy, positioning method, timestamp, indication of accuracy satisfaction, pseudonym if resolved, charging information, privacy verification result) [46]
+1. External LCS client -> GMLC: Location Request (with SUPI/GPSI, QoS, UE unaware indication, Supported GAD shapes) [1]  
+2. GMLC -> UDM: Nudm_UECM_Get (with SUPI/GPSI) [1]  
+3. GMLC -> AMF: Namf_Location_ProvidePositioningInfo (with SUPI, client type, QoS, UE unaware indication, Supported GAD shapes) [1]  
+4. AMF -> LMF: Nlmf_Location_DetermineLocation (with LCS Correlation identifier, serving cell identity, client type, UE Positioning Capability if available, UE unaware indication, QoS, Supported GAD shapes) [1]  
 
-**Mechanisms.** The layer relies on the Nudm_UECM_Get service operation to retrieve the serving AMF address from the UDM, enabling routing to the correct AMF. It uses the Namf_Location_ProvidePositioningInfo service operation to initiate the location request from the GMLC to the AMF. The Nlmf_Location_DetermineLocation service operation is used by the AMF to request location from the LMF, which performs actual positioning using methods defined in clauses 6.11.1, 6.11.2, or 6.11.3. The LMF may use the Namf_Communication_N1N2MessageTransfer service operation to request positioning messages to the UE or to the NG-RAN node. The layer uses UE unaware indication to determine whether to initiate a network-triggered Service Request or skip location steps. [3][47]
+**Mechanisms.** The layer relies on the Nlmf_Location_DetermineLocation service operation to initiate positioning procedures with the LMF, which may use UE assisted or UE based positioning as defined in clause 6.11.1. This mechanism enables the LMF to request location information from the UE via Downlink Positioning messages and receive Uplink Positioning messages in response, facilitating accurate location determination. [1][2]  
 
 **Key parameters and conditions.**  
-- GPSI or SUPI: mandatory; identifies the target UE [3]  
-- UE unaware indication: optional; if present, skips steps 5–9 when UE is in CM_IDLE or RRC_INACTIVE [3]  
-- Maximum Target UE Number: conditional; if exceeded, GMLC rejects request and skips steps 2–10 [3]  
-- QoS, Supported GAD shapes: optional; may be included in service operations [3]  
-- UE Positioning Capability: optional; may be included in service operations and stored in UE context [3][47]  
-- LCS Correlation identifier: mandatory; used to correlate location requests and responses   
-- Serving cell identity: mandatory; includes Primary Cell in Master RAN node and Secondary RAN node if available   
-- AMF identity: conditional; included only if procedures in 6.11.1 or 6.11.2 are used   
+- LCS Correlation identifier: mandatory; used to correlate location requests and responses across network functions. [1]  
+- Serving cell identity: mandatory; includes identity of the Primary Cell in the Master RAN node and Secondary RAN node when available. [1]  
+- UE unaware indication: conditional; if present, skips steps involving network triggered Service Request when UE is in CM_IDLE or RRC_INACTIVE state. [1]  
+- Client type: mandatory; identifies the type of client (e.g., emergency service) initiating the location request. [1]  
+- UE Positioning Capability: optional; if available, included in the request to support UE-based positioning. [1]  
 
-**Specifications.** Stage 2: TS 23.273 v18.12.0 (Rel-18) §6.1.1, §6.1.2, §6.3.1; Stage 3: TS 24.501 (N1 NAS), TS 29.503 (Nudm_UECM_Get), TS 29.518 (Namf_Communication_N1N2MessageTransfer), TS 38.413 (NGAP), TS 23.502 (Network triggered Service Request, clause 4.2.3.3). [3][48][47][46]
+**Specifications.** Stage 2 TS 23.273 v18.12.0 (Rel-18) §6.1.1, §6.10.1, §6.11.1; Stage 2 TS 23.273 v18.12.0 (Rel-18) §6.3.1; Stage 3 TS 29.518 (Namf_Communication), TS 29.503 (Nudm_SubscriberDataManagement), TS 29.518 (Namf_Communication_N1N2MessageTransfer), TS 29.518 (Namf_Communication_N1MessageNotify). [1][34][2][35]  
 
-**Release and implementation notes.** The procedure is defined for Rel-18 and includes backward compatibility via Nudm_SDM_Get for Rel-15 UDMs. The use of UE unaware indication and RRC state information is conditional and depends on AMF configuration or NG
+**Release and implementation notes.** The procedure is defined for all indexed releases of Rel-18. The use of UE unaware indication and the handling of RRC state are conditional and depend on AMF configuration or RAN reporting. The inclusion of UE Positioning Capability and Supported GAD shapes is optional and may be implemented based on UE capabilities. [1][34][2]
 
-_Search terms (suggested by the model): 3GPP TS 24.501; 3GPP TS 24.502; 3GPP TS 24.503; 3GPP TS 24.504; 3GPP TS 24.505._
+_Search terms (suggested by the model): Location Update Request; Location Area Update; Tracking Area Update; Service Request; UE-Initiated Service Request._
 
 ## 4 Operations and management layer procedures
 
-**Not applicable, according to the indexed specifications.** no text in the mapped specifications relates this layer to the procedure (nearest distance 1.01)
+**Not applicable, according to the indexed specifications.** The sources do not describe any role for the operations and management layer procedures in the Network Triggered Service Request Procedure, as the referenced documents relate to QoS parameters, interface definitions, and SMS over NAS measurements, none of which pertain to the triggering or execution of service requests.
 
-Searched: TS 23.501 v18.12.0 §5.25; TS 28.541 v18.15.0; TS 28.550 v18.6.0; TS 28.552 v18.12.0; TS 28.554 v18.9.0; TS 32.401 v18.0.0; TS 32.404 v18.3.0; TS 32.432 v18.0.0; TS 32.436 v18.0.0; TS 36.314 v18.0.0; TS 38.314 v18.0.0.
+Searched: TS 23.501 v18.12.0 §5.25; TS 28.313 v18.2.0; TS 28.541 v18.15.0; TS 28.550 v18.6.0; TS 28.552 v18.12.0; TS 28.554 v18.9.0; TS 32.401 v18.0.0; TS 32.404 v18.3.0; TS 32.432 v18.0.0; TS 32.436 v18.0.0; TS 32.522 v11.7.0; TS 36.314 v18.0.0; TS 38.314 v18.0.0. Search terms (suggested by the model): 3GPP TS 23.501; 3GPP TS 24.501; 3GPP TS 29.501; 3GPP TS 24.301; 3GPP TS 23.502.
 
 ## 5 Charging procedures
 
-**Not applicable, according to the indexed specifications.** The sources describe charging procedures related to quota creation, updates, notifications, and release, but none of these are linked to or part of the "Network Requested Service Request Procedure" which focuses on service request initiation and network setup, without any mention of charging being triggered or used in this specific procedure.
+**Not applicable, according to the indexed specifications.** The sources describe charging procedures related to quota creation, notification, and release of charging sessions, but none of them link these to the "Network Triggered Service Request Procedure" or indicate that charging procedures are triggered, used, or relied upon in this specific procedure.
 
-Searched: TS 23.203 v18.0.0; TS 23.501 v18.12.0 §5.12; TS 23.502 v18.14.0 §4.16.8; TS 23.502 v18.14.0 §4.4.4; TS 23.503 v18.12.0; TS 29.244 v18.10.0; TS 32.240 v18.9.0; TS 32.291 v18.13.0; TS 32.298 v18.10.0; TS 32.299 v18.0.0.
+Searched: TS 23.203 v18.0.0; TS 23.501 v18.12.0 §5.12; TS 23.502 v18.14.0 §4.16.8; TS 23.502 v18.14.0 §4.4.4; TS 23.503 v18.12.0; TS 29.244 v18.10.0; TS 32.240 v18.9.0; TS 32.291 v18.13.0; TS 32.298 v18.10.0; TS 32.299 v18.0.0. Search terms (suggested by the model): 3GPP TS 23.501; 3GPP TS 23.502; 3GPP TS 23.503; 3GPP TS 23.504; 3GPP TS 23.505.
 
 ## 6 Legal intercept procedures
 
@@ -433,54 +344,57 @@ Searched: TS 23.501 v18.12.0 §5.2.7.
 
 ## Sources
 
-[1] TS 23.218 v18.0.0 (Rel-18) §6.4.1 S-CSCF handling of UE-originating requests, registered user  
-[2] TS 23.218 v18.0.0 (Rel-18) §6.4.2 S-CSCF handling of UE-originating requests, unregistered user  
-[3] TS 23.273 v18.12.0 (Rel-18) §6.1.1 5GC-MT-LR procedure for the regulatory location service, step 1,2,3,4,5,6,7  
-[4] TS 23.273 v18.12.0 (Rel-18) §6.1.1 5GC-MT-LR procedure for the regulatory location service, step 8,9,10,11  
-[5] TS 36.300 v18.8.0 (Rel-18) §10.1.5.0 General  
-[6] TS 38.321 v18.10.0 (Rel-18) §5.1.1 Random Access procedure initialization  
-[7] TS 36.321 v18.5.0 (Rel-18) §5.1.1 Random Access Procedure initialization  
-[8] TS 38.300 v18.11.0 (Rel-18) §9.2.6 Random Access Procedure  
-[9] TS 38.321 v18.10.0 (Rel-18) §5.1.6 Completion of the Random Access procedure  
-[10] TS 38.300 v18.11.0 (Rel-18) §9.2.2.1 Overview  
-[11] TS 38.300 v18.11.0 (Rel-18) §9.2.5 Paging  
-[12] TS 38.331 v18.11.0 (Rel-18) – RRCSetupRequest  
-[13] TS 38.331 v18.11.0 (Rel-18) – RRCSetup  
-[14] TS 38.331 v18.11.0 (Rel-18) – RRCSetupComplete  
-[15] TS 36.300 v18.8.0 (Rel-18) §19.2.1.3 Initial Context Setup Function  
-[16] TS 36.413 v18.4.0 (Rel-18) §8.3.1.1 General  
-[17] TS 38.413 v18.11.0 (Rel-18) §8.3.1.1 General  
-[18] TS 36.413 v18.4.0 (Rel-18) §8.6.2.1 Initial UE Message  
-[19] TS 36.300 v18.8.0 (Rel-18) §19.2.2.3 Initial Context Setup procedure  
-[20] TS 38.413 v18.11.0 (Rel-18) §8.5.1.2 Successful Operation  
-[21] TS 24.501 v18.14.0 (Rel-18) §5.6.1.1 General  
-[22] TS 24.501 v18.14.0 (Rel-18) §5.6.2.2.1 General  
-[23] TS 24.501 v18.14.0 (Rel-18) §5.6.1.2.1 UE is not using 5GS services with control plane CIoT 5GS optimization  
-[24] TS 24.301 v18.9.0 (Rel-18) §8.2.25 Service request  
-[25] TS 29.502 v18.12.0 (Rel-18) §5.2.2.3.2.2 Activation of User Plane connectivity of a PDU session, step 1,2a  
-[26] TS 29.502 v18.12.0 (Rel-18) §5.2.2.3.2.1 General  
-[27] TS 23.501 v18.12.0 (Rel-18) §5.6.13 Always-on PDU session  
-[28] TS 23.503 v18.12.0 (Rel-18) §5.3.2 Interactions between PCF and SMF  
-[29] TS 29.512 v18.13.0 (Rel-18) §4.2.2.1 General  
-[30] TS 29.512 v18.13.0 (Rel-18) §4.2.3.1 General  
-[31] TS 29.512 v18.13.0 (Rel-18) §4.2.4.1 General  
-[32] TS 29.512 v18.13.0 (Rel-18) §4.2.6.1 General  
-[33] TS 29.512 v18.13.0 (Rel-18) §4.2.4.2 Requesting the update of the Session Management related policies  
-[34] TS 23.501 v18.12.0 (Rel-18) §5.8.2.10 UP Tunnel Management  
-[35] TS 29.274 v18.8.0 (Rel-18) .1 Downlink Data Notification  
-[36] TS 29.244 v18.10.0 (Rel-18) §5.18.1 General  
-[37] TS 23.503 v18.12.0 (Rel-18) §4.3.3.2.2 QoS control at QoS Flow level  
-[38] TS 23.501 v18.12.0 (Rel-18) §5.7.1.1 QoS Flow  
-[39] TS 38.300 v18.11.0 (Rel-18) §12.1 Overview  
-[40] TS 38.300 v18.11.0 (Rel-18) §A.5 Release of QoS Flow with Explicit Signalling, step 0,1,2,3,4,5,6  
-[41] TS 29.244 v18.10.0 (Rel-18) §5.4.4 QoS Control  
-[42] TS 29.513 v18.9.0 (Rel-18) §B.4.2 QoS Flow Release/Loss  
-[43] TS 23.228 v18.12.0 (Rel-18) §J.2.2 Procedures related to Representative AS, step 1,2,3,4,8,9  
-[44] TS 24.229 v18.11.0 (Rel-18) §5.1.3.1 Initial INVITE request  
-[45] TS 24.229 v18.11.0 (Rel-18) §5.1.6.8.1 General  
-[46] TS 23.273 v18.12.0 (Rel-18) §6.1.2 5GC-MT-LR Procedure for the commercial location service, step 19,20,21,22,23,24  
-[47] TS 23.273 v18.12.0 (Rel-18) §6.2 5GC-MO-LR Procedure  
-[48] TS 23.271 v18.0.0 (Rel-18) §9.1.1 Common MT-LR procedure in PS and CS domain  
-[IM] Interface map (input/spec_structure.yaml)  
+[1] TS 23.273 v18.12.0 (Rel-18) §6.1.1 5GC-MT-LR procedure for the regulatory location service, step 1,2,3,4,5,6,7  
+[2] TS 23.273 v18.12.0 (Rel-18) §6.11.1 UE Assisted and UE Based Positioning Procedure, step 1,2,3,4,5,6,7  
+[3] TS 36.300 v18.8.0 (Rel-18) §10.1.5.0 General  
+[4] TS 38.300 v18.11.0 (Rel-18) §9.2.6 Random Access Procedure  
+[5] TS 38.321 v18.10.0 (Rel-18) §5.1.1 Random Access procedure initialization  
+[6] TS 36.321 v18.5.0 (Rel-18) §5.1.1 Random Access Procedure initialization  
+[7] TS 38.300 v18.11.0 (Rel-18) §9.2.2.1 Overview  
+[8] TS 38.300 v18.11.0 (Rel-18) §9.2.5 Paging  
+[9] TS 38.331 v18.11.0 (Rel-18) – RRCSetupRequest  
+[10] TS 38.331 v18.11.0 (Rel-18) – RRCSetup  
+[11] TS 38.331 v18.11.0 (Rel-18) – RRCSetupComplete  
+[12] TS 38.300 v18.11.0 (Rel-18) §9.2.2.4.2 Network triggered transition from RRC_INACTIVE to RRC_CONNECTED, step 1,2,3,4  
+[13] TS 36.300 v18.8.0 (Rel-18) §19.2.1.3 Initial Context Setup Function  
+[14] TS 36.413 v18.4.0 (Rel-18) §8.3.1.1 General  
+[15] TS 38.413 v18.11.0 (Rel-18) §8.3.1.1 General  
+[16] TS 36.300 v18.8.0 (Rel-18) §19.2.2.3 Initial Context Setup procedure  
+[17] TS 36.413 v18.4.0 (Rel-18) §8.6.2.1 Initial UE Message  
+[18] TS 24.501 v18.14.0 (Rel-18) §5.6.2.2.1 General  
+[19] TS 23.502 v18.14.0 (Rel-18) §4.2.3.3 Network Triggered Service Request  
+[20] TS 24.301 v18.9.0 (Rel-18) §8.2.25 Service request  
+[21] TS 24.501 v18.14.0 (Rel-18) §5.6.1.2.1 UE is not using 5GS services with control plane CIoT 5GS optimization  
+[22] TS 29.502 v18.12.0 (Rel-18) §5.2.2.3.2.2 Activation of User Plane connectivity of a PDU session, step 1,2a  
+[23] TS 29.502 v18.12.0 (Rel-18) §5.2.2.3.2.1 General  
+[24] TS 29.502 v18.12.0 (Rel-18) §5.2.1 Service Description  
+[25] TS 29.518 v18.15.0 (Rel-18) §A.2 Namf_Communication API  
+[26] TS 23.501 v18.12.0 (Rel-18) §5.6.13 Always-on PDU session  
+[27] TS 29.512 v18.13.0 (Rel-18) §4.2.4.1 General  
+[28] TS 29.512 v18.13.0 (Rel-18) §4.2.1 Introduction  
+[29] TS 29.512 v18.13.0 (Rel-18) §4.2.4.2 Requesting the update of the Session Management related policies  
+[30] TS 29.512 v18.13.0 (Rel-18) §4.2.6.1 General  
+[31] TS 23.501 v18.12.0 (Rel-18) §5.8.2.10 UP Tunnel Management  
+[32] TS 23.501 v18.12.0 (Rel-18) §5.8.2.19.2 Buffering at UPF  
+[33] TS 29.244 v18.10.0 (Rel-18) §6.3.5.2 UP Function Behaviour  
+[34] TS 23.273 v18.12.0 (Rel-18) §6.10.1 5GC-NI-LR Procedure, step 1,2,3  
+[35] TS 23.273 v18.12.0 (Rel-18) §6.3.1 Initiation and Reporting of Location Events, step 14,15  
 
-_Citation check: 8 citation(s) to non-existent sources were removed._
+_Citation check: 7 citation(s) to non-existent sources were removed._
+
+## Run statistics
+
+**Total run time:** 8 min 12 s (491.6 s)  
+**Total tokens:** 965,926 (954,310 input, 11,616 output)
+
+| Stage | Calls | Input tokens | Output tokens | Time (s) |
+|---|---:|---:|---:|---:|
+| Embedding | 118 | 2,246 | 0 | 1.3 |
+| Reranking | 127 | 840,376 | 0 | 67.2 |
+| LLM: section writer | 13 | 58,862 | 10,813 | 227.1 |
+| LLM: search-term expansion | 15 | 2,362 | 508 | 27.4 |
+| LLM: relevance judge | 10 | 36,847 | 20 | 28.7 |
+| LLM: applicability | 4 | 13,617 | 275 | 15.2 |
+| **Total** | **287** | **954,310** | **11,616** | **367.0** |
+
+_Input tokens: prompts sent to the LLM, texts embedded, query-passage pairs reranked. Output tokens: text generated by the LLM. Stage time is time spent in that model; the rest of the run time is loading models, searching the index and the checks._
