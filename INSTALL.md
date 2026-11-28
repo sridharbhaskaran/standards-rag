@@ -8,6 +8,33 @@ Everything runs locally: the embedding model and the LLM in Ollama, the reranker
 data in LanceDB and SQLite files under `data/`. The only network access is to download the specs, RFCs
 and meeting documents (3GPP and RFC Editor sites) and, once, the models.
 
+**Quick install.** `INSTALL.sh` runs sections 2 and 3 for you. Clone the repository (section 3), then from
+the `standards-rag` folder:
+
+```bash
+./INSTALL.sh --dry-run                 # show what it would do; changes nothing
+./INSTALL.sh                           # tools, Ollama, models, .venv, tests
+```
+
+It skips whatever is already done, so it is safe to run again. If it opens Apple's command line tools
+installer, finish that and run it again. It starts Ollama only if nothing answers at `OLLAMA_URL`
+(default `http://localhost:11434`): as `ollama serve` in a separate shell detached with `nohup`, so the
+server keeps running after the script and its Terminal window close. The log is
+`~/Library/Logs/ollama-standards-rag.log`, and the script prints the process ID to stop it with `kill`.
+To start Ollama at every login instead, use `brew services start ollama` (section 2.3).
+
+| Option | What it does |
+|---|---|
+| `--data-from <folder>` | Also copies `data/lancedb` and `data/rag.sqlite` from another checkout, instead of ingesting (section 5.1) |
+| `--prefetch-reranker` | Downloads the reranker now instead of on the first `explain` |
+| `--optional` | Also installs LibreOffice and Wireshark (section 2.5) |
+| `--skip-models`, `--skip-python`, `--skip-tests` | Skips those steps |
+| `--dry-run` | Prints the commands without running them |
+
+It reads the same environment variables as `standards-rag`: `OLLAMA_URL`, `EMBED_MODEL`, `LLM_MODEL` and
+`RERANKER`. It never runs `ingest`; continue with section 5. The sections below describe the same steps
+by hand.
+
 ## 1. What you need
 
 | | Minimum | Used for development |
@@ -88,7 +115,7 @@ Three files in `input/` drive everything; the repository has a complete working 
 
 | File | What it holds |
 |---|---|
-| `input/specs.yaml` | The 116 specs and versions to download, which procedure layers each covers, the RFC settings, and the meeting documents to fetch (working groups, meetings, work items) |
+| `input/specs.yaml` | The 120 specs and versions to download, which procedure layers each covers, the RFC settings, and the meeting documents to fetch (working groups, meetings, work items) |
 | `input/3gpp-procedure-layout.md` | The procedure layers that every explanation follows |
 | `input/spec_structure.yaml` | 3GPP structure: working groups, series, interface map, search hints per layer |
 | `input/procedure_hints.yaml` | Curated search terms per procedure family for `explain` (optional) |
@@ -101,6 +128,21 @@ README sections 3 and 4 explain how to change them. Start with the files as they
 Ingestion downloads, parses, chunks and embeds. It is **resumable**: stop it with Ctrl-C at any time and
 run the same command again; finished documents are skipped. Run on mains power, and use `caffeinate -i`
 so the Mac does not sleep. Ollama must be running.
+
+**5.1 Reuse an existing knowledge base instead.** If another checkout on this or another Mac has already
+ingested, copy its index rather than ingesting again. `explain` and `search` need only `data/lancedb` and
+`data/rag.sqlite` (the procedure layout is stored in `rag.sqlite`):
+
+```bash
+./INSTALL.sh --skip-models --skip-python --data-from ~/path/to/other/standards-rag
+# or by hand:
+mkdir -p data && rsync -a ~/path/to/other/standards-rag/data/lancedb ~/path/to/other/standards-rag/data/rag.sqlite data/
+```
+
+Copy only while no `ingest` is running there. The index must have been built with the same embedding
+model (`EMBED_MODEL`, default `embeddinggemma`). Copy `data/parsed` as well if you will run the benchmarks
+in `bench/`, which embed from it. The large `data/raw` folder holds only the downloads, which `ingest`
+uses.
 
 **Stage 1: specs and RFCs** (about 3–5 hours, about 2 GB):
 
@@ -163,7 +205,8 @@ Tips:
 
 | Symptom | Fix |
 |---|---|
-| `Connection refused` on port 11434 | Ollama is not running: `brew services start ollama` or open the Ollama app |
+| `Connection refused` on port 11434 | Ollama is not running: `brew services start ollama`, open the Ollama app, or run `./INSTALL.sh --skip-models --skip-python` to start it in the background |
+| `INSTALL.sh`: `Ollama did not answer … within 30 s` | See `~/Library/Logs/ollama-standards-rag.log`; often another process already holds the port |
 | `model "…" not found` | `ollama pull <model>` (section 2.4) |
 | `pip install` fails building a package | Check `python3.12 --version` and that the venv was created with it; then `.venv/bin/pip install --upgrade pip` and retry |
 | First `explain` pauses for minutes | The reranker is downloading (2.3 GB, once). `--no-rerank` skips it |

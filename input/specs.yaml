@@ -35,6 +35,7 @@ procedure_rules:
 #   wg          the primary responsible working group (from the spec's page on 3gpp.org)
 #   covers      the procedures and topics the spec defines (free text; stored in spec_registry.covers)
 #   procedures  the layers of the procedure layout it explains (used by "standards-rag explain")
+# Exception: 32.522 (LTE SON policy NRM) is listed at v11.7.0, its last version (Rel-11).
 # Specs that are not listed here although requested:
 #   24.228  frozen at Rel-5 (v5.15.0); there is no Rel-18 version
 #   33.502  "Security-related events handling" has no Rel-18 version (later releases only)
@@ -57,6 +58,16 @@ series:
           - "Node restart and path failure handling"
           - "Restoration of bearers and mobility contexts"
         procedures: [mobility management procedure, session management procedures]
+
+      - spec: "23.167"      # IP Multimedia Subsystem (IMS) emergency sessions
+        version: "18.2.0"
+        wg: SA2
+        covers:
+          - "IMS emergency session architecture (P-CSCF, E-CSCF, LRF, EATF, PSAP)"
+          - "Emergency registration and anonymous emergency sessions"
+          - "Location retrieval and routing to the PSAP, PSAP callback"
+          - "IMS emergency over EPS and 5GS (emergency PDN connection / PDU session)"
+        procedures: [ims service layer procedures, Location procedures]
 
       - spec: "23.203"      # Policy and charging control architecture
         version: "18.0.0"
@@ -86,6 +97,15 @@ series:
           - "IMS registration"
           - "QoS for IMS sessions (dedicated QoS flow for media, policy interaction)"
         procedures: [ims service layer procedures]
+
+      - spec: "23.216"      # Single Radio Voice Call Continuity (SRVCC); Stage 2
+        version: "18.0.0"
+        wg: SA2
+        covers:
+          - "SRVCC from E-UTRAN/NG-RAN to UTRAN/GERAN (PS to CS handover)"
+          - "Sv interface, MSC server enhanced for SRVCC"
+          - "Emergency session SRVCC"
+        procedures: [mobility, ims service layer procedures]
 
       - spec: "23.218"      # IP Multimedia (IM) session handling; IM call model; Stage 2
         version: "18.0.0"
@@ -343,6 +363,15 @@ series:
 
   - number: "28"            # Management and orchestration (5G)
     specs:
+      - spec: "28.313"      # Management and orchestration; Self-Organizing Networks (SON) for 5G networks
+        version: "18.2.0"
+        wg: SA5
+        covers:
+          - "5G SON: centralized, distributed and hybrid SON"
+          - "Mobility robustness optimisation, RACH optimisation, coverage and capacity optimisation"
+          - "Automatic neighbour relation, PCI configuration, load balancing, energy saving"
+        procedures: [operations and management layer procedures]
+
       - spec: "28.541"      # Management and orchestration; 5G Network Resource Model (NRM); Stage 2 and stage 3
         version: "18.15.0"
         wg: SA5
@@ -597,6 +626,15 @@ series:
         covers:
           - "Diameter charging applications (Rf offline, Ro online)"
         procedures: [charging procedures]
+
+      - spec: "32.522"      # SON Policy Network Resource Model (NRM) Integration Reference Point (IRP); Information Service (IS)
+        version: "11.7.0"   # no Rel-18 version: the spec stops at Rel-11 (5G SON management is in 28.313)
+        wg: SA5
+        covers:
+          - "SON policy NRM for E-UTRAN (LTE SON management)"
+          - "Load balancing, handover parameter (MRO), RACH, coverage and capacity optimisation policies"
+          - "SON coordination and energy saving management"
+        procedures: [operations and management layer procedures]
 
       - spec: "32.401"      # Telecommunication management;Performance Management (PM);Concept and requirements
         version: "18.0.0"

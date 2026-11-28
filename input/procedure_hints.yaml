@@ -29,7 +29,8 @@ voice call:
     registration:
       terms: [IMS voice over PS session supported indication, voice centric UE usage setting]
     mobility:
-      terms: [EPS fallback for IMS voice, RAT fallback, SRVCC]
+      terms: [EPS fallback for IMS voice, RAT fallback, SRVCC, 5G-SRVCC from NG-RAN to UTRAN]
+      clauses: ["TS 23.216 §6.5.4", "TS 23.216 §6.2.2", "TS 23.216 §4.2.7"]
     session setup:
       terms: [IMS PDU session, P-CSCF discovery and selection, IMS DNN]
       clauses: ["TS 23.501 §5.16.3.11"]
@@ -130,3 +131,177 @@ low latency:
     QoS:
       terms: [delay-critical GBR resource type, packet delay budget, 5QI for URLLC]
       clauses: ["TS 23.501 §5.7.3.4", "TS 23.501 §5.7.3.2"]
+
+ims emergency call:
+  match: [emergency call, emergency calls, emergency session, emergency sessions, emergency service,
+          emergency services, IMS emergency, emergency registration, emergency PDU session, PSAP, E-CSCF, eCall]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [random access procedure initialization, ra-Prioritization powerRampingStepHighPriority
+              scalingFactorBI for access identity, prioritized random access parameters, backoff indicator,
+              contention based random access Msg3 with RRCSetupRequest]
+      clauses: ["TS 38.321 §5.1.1", "TS 38.321 §5.1.1a", "TS 38.321 §5.1.4", "TS 38.300 §9.2.6"]
+    RRC procedures:
+      terms: [unified access control access category 2 emergency, barring exemption for emergency calls,
+              access barring check uac-BarringInfo, RRCSetupRequest establishmentCause emergency,
+              RRC connection establishment, RRCReject waitTime, IMS emergency support indication ims-EmergencySupport
+              in SIB1, limited service state camping on acceptable cell]
+      clauses: ["TS 38.300 §16.5.2", "TS 38.300 §16.5.5", "TS 38.300 §7.4", "TS 38.304 §5.3.2",
+                "TS 38.331 §5.3.14.5", "TS 38.331 §5.3.3", "TS 24.501 §4.5.2", "TS 24.501 §4.5.6",
+                "TS 36.300 §23.1.1", "TS 36.331 §5.3.3.11"]
+    RAN to core interface procedure:
+      terms: [RAN admission control based on RRC establishment cause emergency, pre-emption of lower priority
+              resources allocation and retention priority, Initial UE Message with RRC Establishment Cause,
+              Initial Context Setup for emergency, Emergency Fallback Indicator, PDU Session Resource Setup for
+              emergency QoS flow]
+      clauses: ["TS 38.413 §8.6.1", "TS 38.413 §9.3.1.111", "TS 38.413 §8.3.1", "TS 38.413 §8.2.1",
+                "TS 38.413 §9.3.1.26", "TS 36.413 §8.6.2.1", "TS 36.413 §9.2.1.3a"]
+    access and authentication:
+      terms: [emergency registration without authentication, unauthenticated UE with PEI as identifier,
+              null integrity and ciphering algorithms for emergency, authentication failure allowed to proceed
+              for emergency services, emergency services without USIM]
+      clauses: ["TS 33.501 §10.2.1", "TS 33.501 §10.2.2", "TS 23.501 §5.16.4.3"]
+    registration:
+      terms: [5GS registration type emergency registration, emergency registered UE, emergency services
+              support indicator in Registration Accept, emergency number list, Initial registration for emergency
+              services not accepted]
+      clauses: ["TS 23.502 §4.2.2.2.2", "TS 24.501 §5.5.1.2.2", "TS 24.501 §5.5.1.2.6", "TS 24.501 §5.3.12",
+                "TS 23.501 §5.16.4.1", "TS 23.501 §5.16.4.4"]
+    mobility:
+      terms: [emergency services fallback to EPS or E-UTRA, service request for emergency services fallback,
+              location continuity for handover of an emergency session, 5G-SRVCC for IMS emergency sessions,
+              emergency PDU session handling for SRVCC]
+      clauses: ["TS 23.501 §5.16.4.11", "TS 23.502 §4.13.4.2", "TS 23.502 §4.13.5.7", "TS 23.216 §4.2.7.2",
+                "TS 23.216 §6.5.5"]
+    session setup:
+      terms: [PDU session establishment request type emergency request, emergency DNN, SMF and UPF selection for
+              emergency services, emergency PDU session handling, P-CSCF address for emergency]
+      clauses: ["TS 23.502 §4.3.2.2.1", "TS 24.501 §6.4.1.2", "TS 23.501 §5.16.4.5", "TS 23.501 §5.16.4.9",
+                "TS 23.501 §5.16.4.8", "TS 23.167 §4.4", "TS 23.167 §H.2"]
+    session policy:
+      terms: [PCC for emergency services, IMS emergency session support in PCF, emergency indicator in
+              Npcf_PolicyAuthorization]
+      clauses: ["TS 23.501 §5.16.4.7", "TS 23.503 §6.1.3.10"]
+    QoS:
+      terms: [QoS for emergency services, ARP reserved for emergency with pre-emption capability, 5QI 5 IMS
+              signalling and 5QI 1 voice for emergency]
+      clauses: ["TS 23.501 §5.16.4.6"]
+    ims service layer procedures:
+      terms: [emergency P-CSCF detection of emergency session, E-CSCF routing to PSAP, LRF location retrieval,
+              initial emergency registration, emergency session set-up without registration, SIP INVITE with
+              urn:service:sos, location information in emergency INVITE, PSAP callback, UE detectable and non UE
+              detectable emergency session, EATF emergency access transfer, PSAP connected via GSTN or IP,
+              domain priority and selection for emergency session attempts]
+      clauses: ["TS 23.167 §7.1", "TS 23.167 §7.2", "TS 23.167 §7.3", "TS 23.167 §7.4", "TS 23.167 §7.5",
+                "TS 23.167 §6.2.1", "TS 23.167 §6.2.2", "TS 23.167 §6.2.3", "TS 23.167 §H.3", "TS 23.167 §H.5",
+                "TS 23.167 §L.1", "TS 23.228 §5.13", "TS 24.229 §4.7.2", "TS 24.229 §4.7.5", "TS 24.229 §5.1.6.2",
+                "TS 24.229 §5.1.6.8", "TS 24.229 §5.2.10", "TS 33.501 §10.2.2.2"]
+    Location procedures:
+      terms: [IMS emergency location procedure, NI-LR network induced location request, emergency MT-LR,
+              location continuity for emergency]
+      clauses: ["TS 23.167 §4.3", "TS 23.167 §7.6", "TS 23.167 §H.4", "TS 23.271 §9.8.4", "TS 23.273 §6.10.3"]
+
+self organizing network:
+  match: [SON, self-organizing, self-organising, self organizing, self organising, self-optimization,
+          self-optimisation, self-configuration, MRO, mobility robustness, handover optimization,
+          handover optimisation, RACH optimization, RACH optimisation, coverage optimization, coverage optimisation,
+          coverage and capacity, CCO, ANR, automatic neighbour, automatic neighbor, neighbour relation,
+          neighbor relation, load management, load balancing, MLB, mobility load]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [RACH optimisation, PRACH configuration, preamble power ramping, random access resource
+              selection, RACH report contention detected and number of preambles sent]
+      clauses: ["TS 38.300 §15.5.3", "TS 38.321 §5.1.2", "TS 38.321 §5.1.3"]
+    RRC procedures:
+      terms: [UE Information procedure RLF report RACH report successful handover report, RLF report
+              content determination, CGI reporting reportCGI for ANR, measurement reporting, UE history information,
+              cellIndividualOffset and handover trigger configuration]
+      clauses: ["TS 38.331 §5.7.10", "TS 38.331 §5.3.10.5", "TS 38.331 §5.5.5", "TS 38.300 §15.5.4",
+                "TS 38.300 §15.3.3", "TS 36.300 §22.3.3", "TS 36.300 §22.3.4"]
+    RAN to core interface procedure:
+      terms: [Mobility Robustness Optimisation too late too early wrong cell handover, Handover Report,
+              Failure Indication, Mobility Settings Change handover trigger negotiation, Resource Status Reporting
+              Initiation load measurement, Xn Setup and NG-RAN node Configuration Update neighbour information,
+              X2 Setup, EN-DC X2 Setup, Xn-C TNL address discovery via Uplink and Downlink RAN Configuration
+              Transfer, coverage and capacity optimisation dynamic coverage configuration changes, Access And
+              Mobility Indication, Cell Activation for energy saving]
+      clauses: ["TS 38.300 §15.5.2", "TS 38.300 §15.5.1", "TS 38.300 §15.5.5", "TS 38.300 §15.3.4",
+                "TS 38.300 §15.3.2", "TS 38.423 §8.4.1", "TS 38.423 §8.4.2", "TS 38.423 §8.4.7",
+                "TS 38.423 §8.4.8", "TS 38.423 §8.4.9", "TS 38.423 §8.4.10", "TS 38.423 §8.4.11",
+                "TS 38.423 §8.4.12", "TS 38.413 §8.8.1", "TS 38.413 §8.8.2", "TS 36.423 §8.3.3",
+                "TS 36.423 §8.3.6", "TS 36.423 §8.3.8", "TS 36.423 §8.3.10", "TS 36.423 §8.7.1",
+                "TS 36.300 §22.3.6", "TS 36.300 §22.4.1", "TS 36.300 §22.4.2"]
+    CU-DU Split NGRAN Procedures:
+      terms: [RACH optimisation function between gNB-CU and gNB-DU, F1 Resource Status Reporting,
+              Access and Mobility Information transfer, gNB-DU Configuration Update served cells,
+              signalling of RACH information from gNB-CU to gNB-DU]
+      clauses: ["TS 38.401 §7.5", "TS 38.401 §8.14.1.2", "TS 38.473 §8.2.4", "TS 38.473 §8.2.10",
+                "TS 38.473 §8.2.11", "TS 38.473 §8.11"]
+    operations and management layer procedures:
+      terms: [handover failures related to MRO measurements, RACH preamble and access delay distribution
+              measurements, handover ping-pong measurements, PCI optimisation, centralized distributed and hybrid
+              SON, distributed SON management of RACH optimisation MRO ANR and LBO, centralized capacity and
+              coverage optimization, SON targets and control parameters, SON coordination conflict prevention and
+              resolution, SON policy NRM]
+      clauses: ["TS 28.313 §4.1", "TS 28.313 §6.1.1", "TS 28.313 §6.4.1", "TS 28.313 §6.4.2.4", "TS 28.313 §7.1",
+                "TS 28.313 §8.2", "TS 28.313 §8.3.4", "TS 32.522 §4.2", "TS 32.522 §4.3", "TS 32.522 §4.5",
+                "TS 32.522 §4.6", "TS 32.522 §4.7", "TS 32.522 §5.3.2", "TS 28.552 §5.1.1.25", "TS 28.552 §5.1.1.20", "TS 38.300 §15.5.6", "TS 38.300 §15.5.2.5",
+                "TS 38.300 §15.5.5.2"]
+
+handover:
+  match: [handover procedure, handover procedures, handovers, intra-DU handover, intra-gNB-DU, inter-gNB-DU,
+          F1 handover, Xn handover, Xn based handover, X2 handover, X2-based handover, X2 based handover,
+          N2 handover, N2 based handover, NG handover, NGAP handover, S1 handover, S1-based handover, S1 based handover,
+          inter-RAT handover, inter RAT handover, inter-system handover, 5GS to EPS handover, EPS to 5GS handover,
+          non-3GPP handover, handover to non-3GPP, handover from non-3GPP, 3GPP to non-3GPP, non-3GPP to 3GPP,
+          conditional handover, DAPS handover, SRVCC, 5G-SRVCC, PS to CS handover]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [contention-free random access on target cell, RACH-less handover, random access procedure
+              initialization for reconfiguration with sync, timing advance acquisition on target]
+      clauses: ["TS 38.300 §9.2.6", "TS 38.300 §9.2.3.6", "TS 38.321 §5.1.1"]
+    RAN layer 2 procedures:
+      terms: [PDCP re-establishment and data recovery, PDCP SN status transfer, lossless handover data forwarding,
+              DAPS handover PDCP entity, MAC reset on handover]
+      clauses: ["TS 38.300 §9.2.3.2.2", "TS 38.300 §9.2.3.2.3", "TS 38.323 §5.1.2"]
+    RRC procedures:
+      terms: [RRCReconfiguration with reconfigurationWithSync, measurement configuration and reporting events A3 A5
+              B1 B2, conditional reconfiguration execution, MobilityFromNRCommand inter-RAT, RRCReconfigurationComplete
+              on target, RRC re-establishment after handover failure, T304 expiry]
+      clauses: ["TS 38.300 §9.2.3.1", "TS 38.300 §9.2.3.2.1", "TS 38.300 §9.2.3.3", "TS 38.300 §9.2.3.4",
+                "TS 38.300 §9.3", "TS 38.331 §5.3.5.5", "TS 38.331 §5.3.5.13", "TS 38.331 §5.4", "TS 38.331 §5.5",
+                "TS 36.300 §10.1.2.1", "TS 36.300 §10.2.2"]
+    RAN to core interface procedure:
+      terms: [Xn Handover Preparation, SN Status Transfer, Handover Cancel, Xn UE Context Release,
+              NGAP Path Switch Request, NGAP Handover Preparation Handover Required, Handover Resource Allocation,
+              Handover Notification, Uplink and Downlink RAN Status Transfer, X2 Handover Preparation,
+              S1AP Path Switch Request, S1AP Handover Preparation, inter-system handover via N26]
+      clauses: ["TS 38.423 §8.2.1", "TS 38.423 §8.2.2", "TS 38.423 §8.2.3", "TS 38.423 §8.2.7",
+                "TS 38.413 §8.4.1", "TS 38.413 §8.4.2", "TS 38.413 §8.4.3", "TS 38.413 §8.4.4",
+                "TS 38.413 §8.4.6", "TS 38.413 §8.4.7", "TS 36.423 §8.2.1", "TS 36.423 §8.2.3",
+                "TS 36.413 §8.4.1", "TS 36.413 §8.4.2", "TS 36.413 §8.4.4", "TS 36.300 §10.1.2.2.1"]
+    CU-DU Split NGRAN Procedures:
+      terms: [intra-gNB-DU handover, inter-gNB-DU mobility, F1AP UE Context Setup on target gNB-DU,
+              UE Context Modification with transmission action indicator stop, DL RRC Message Transfer of
+              RRCReconfiguration, inter-gNB handover involving gNB-CU-UP change, LTM cell switch]
+      clauses: ["TS 38.401 §8.2.1.1", "TS 38.401 §8.2.1.2", "TS 38.401 §8.2.1.3", "TS 38.401 §8.2.1.4",
+                "TS 38.401 §8.9.4", "TS 38.473 §8.3.1", "TS 38.473 §8.3.4", "TS 38.473 §8.4.2"]
+    mobility:
+      terms: [Xn based inter NG-RAN handover, inter NG-RAN node N2 based handover preparation and execution,
+              5GS to EPS handover using N26, EPS to 5GS handover using N26, X2-based handover, S1-based handover,
+              E-UTRAN to UTRAN and GERAN inter RAT handover, Namf_Communication_CreateUEContext, Forward Relocation
+              Request, SRVCC PS to CS handover via Sv, 5G-SRVCC from NG-RAN to UTRAN, intra-5GS PS handover for
+              SRVCC]
+      clauses: ["TS 23.216 §4.2.2", "TS 23.216 §6.2.2", "TS 23.216 §6.5.3", "TS 23.216 §6.5.4", "TS 23.216 §8.3",
+                "TS 23.502 §4.9.1.1", "TS 23.502 §4.9.1.2", "TS 23.502 §4.9.1.3", "TS 23.502 §4.11.1.2",
+                "TS 23.401 §5.5.1.1", "TS 23.401 §5.5.1.2", "TS 23.401 §5.5.2", "TS 23.501 §5.17.2"]
+    session setup:
+      terms: [handover of a PDU session between 3GPP and untrusted non-3GPP access, handover between 3GPP and
+              trusted non-3GPP access, N3IWF and TNGF, PDU session establishment with request type existing PDU
+              session, ePDG S2b handover, PMIPv6 S2a handover, Nsmf_PDUSession_UpdateSMContext for handover]
+      clauses: ["TS 23.502 §4.9.2", "TS 23.502 §4.9.3", "TS 23.501 §5.3.3.4",
+                "TS 23.402 §8.1", "TS 23.402 §8.2", "TS 24.502 §7"]
+    GTPU tunnel setup:
+      terms: [indirect and direct data forwarding tunnels, end marker packets, UPF path switch N3 tunnel update,
+              PFCP Session Modification for handover, Serving GW relocation]
+      clauses: ["TS 38.300 §9.2.3.2.3", "TS 29.281 §5.1", "TS 23.401 §5.5.1.1.3"]
