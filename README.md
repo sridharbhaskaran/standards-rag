@@ -950,7 +950,9 @@ For each leaf layer:
      Not applicable → the section is the verdict and reason only.
    - **Other layers:** the **relevance judge** answers yes/no: do the sources describe the part this
      layer plays in the procedure, either steps it performs or a mechanism the procedure relies on (the
-     search terms are given to it as such mechanisms)? It
+     search terms are given to it as such mechanisms)? Layers with curated hints (section 7.5) skip this
+     call: the entry already says the layer takes part, and the writer can still reply that the sources do
+     not cover it. It
      answers no only for text with no bearing on the procedure (reference lists, change history,
      definitions, unrelated procedures). "No" → "Not found in the retrieved text". These layers are never called "not
      applicable": a "no" means retrieval missed the text.

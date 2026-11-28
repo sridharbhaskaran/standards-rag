@@ -440,3 +440,15 @@ def test_explainer_scores_term_hits_against_their_term(tmp_path):
                                    expand=lambda i: "PUSCH repetition", follow_refs=False)
     sec = explainer.explain("voice call", layer="session setup").sections["session-setup"]
     assert [(h["clause_path"], h["_rerank_score"]) for h in sec.sources] == [("4.3.2.2", 0.9), ("4.3.2.1", 0.5)]
+
+
+def test_curated_layers_skip_the_relevance_judge(tmp_path):
+    hints = ProcedureHints({"paging": {"match": ["paging"], "layers": {"session setup": {"terms": ["RRCSetup"]}}}})
+    judged = []
+    explainer = ProcedureExplainer(_session_setup_db(tmp_path), FakeStore([_hit("4.3.2.1", "step text")]),
+                                   FakeEmbedder(), lambda i: "**Purpose.** Set up. [1]",
+                                   judge=lambda i: judged.append(i) or "NO", hints=hints)
+    assert explainer.explain("paging", layer="session setup").sections["session-setup"].status == EXPLAINED
+    assert judged == []
+    assert explainer.explain("PDU session establishment", layer="session setup").sections[
+        "session-setup"].status == NOT_FOUND and len(judged) == 1

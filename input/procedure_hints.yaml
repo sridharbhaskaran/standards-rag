@@ -43,3 +43,90 @@ voice call:
     ims service layer procedures:
       terms: [P-CSCF, SIP INVITE, originating session, terminating session, SDP offer answer, preconditions]
       clauses: ["TS 23.228 §5.6", "TS 24.229 §5.2", "TS 23.501 §5.16.3", "TS 23.502 §4.13.6"]
+
+network triggered service request:
+  match: [network triggered service request, network-triggered service request, network requested service request,
+          network initiated service request, mobile terminated, paging]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [paging occasion and paging frame, PDCCH with P-RNTI for paging, PCH reception, random access procedure,
+              paging early indication]
+      clauses: ["TS 38.321 §5.5", "TS 38.321 §5.1", "TS 38.213 §10.1"]
+    RRC procedures:
+      terms: [Paging message and PagingRecord, RRCSetupRequest, RRCSetup, RRCSetupComplete dedicatedNAS-Message,
+              RAN paging for RRC_INACTIVE, discontinuous reception for paging]
+      clauses: ["TS 38.331 §5.3.2", "TS 38.331 §5.3.3", "TS 38.304 §7.1", "TS 38.300 §9.2.5"]
+    RAN to core interface procedure:
+      terms: [NGAP Paging procedure, Initial UE Message carrying NAS-PDU, Initial Context Setup, recommended cells for paging]
+      clauses: ["TS 38.413 §8.5.1", "TS 38.413 §8.6.1", "TS 38.413 §8.3.1"]
+    mobility:
+      terms: [SERVICE REQUEST message, 5GMM paging procedure, CM-IDLE to CM-CONNECTED, Service Accept]
+      clauses: ["TS 24.501 §5.6.1", "TS 24.501 §5.6.2", "TS 23.502 §4.2.3.3"]
+    session setup:
+      terms: [Namf_Communication_N1N2MessageTransfer, user plane activation of PDU sessions, Nsmf_PDUSession_UpdateSMContext]
+      clauses: ["TS 23.502 §4.2.3.3", "TS 29.518 §5.2.2.3.1"]
+    GTPU tunnel setup:
+      terms: [downlink data notification, buffering of downlink data at UPF, PFCP Session Report Request,
+              N3 tunnel activation]
+      clauses: ["TS 29.244 §7.5.8"]
+
+ue power saving:
+  match: [power saving, power-saving, PSM, DRX, eDRX, extended DRX, MICO, battery, UE power consumption]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [connected mode DRX drx-onDurationTimer drx-InactivityTimer, PDCCH-based wake-up signal DCI format 2_6,
+              SCell dormancy, PDCCH monitoring adaptation search space set group switching and PDCCH skipping,
+              paging early indication and TRS availability indication]
+      clauses: ["TS 38.321 §5.7", "TS 38.213 §10.3", "TS 38.213 §10.4", "TS 38.300 §11"]
+    RRC procedures:
+      terms: [idle mode DRX paging cycle, extended DRX paging hyperframe, RRC_INACTIVE, UEAssistanceInformation
+              preferred DRX and reduced bandwidth, relaxed RRM measurements]
+      clauses: ["TS 38.304 §7.1", "TS 38.304 §7.4", "TS 38.304 §7.2.1", "TS 38.304 §5.2.4.9", "TS 38.331 §5.7.4",
+                "TS 38.300 §11"]
+    registration:
+      terms: [power saving mode T3324 active time, extended DRX parameters negotiation, MICO mode,
+              periodic registration timer T3512, DRX parameters negotiation]
+      clauses: ["TS 24.501 §5.3.16", "TS 24.501 §5.3.6", "TS 23.501 §5.4.1.3", "TS 23.501 §5.4.5",
+                "TS 23.501 §5.31.7"]
+    mobility:
+      terms: [paging for extended idle mode DRX, MICO mode with active time, high latency communication]
+      clauses: ["TS 23.501 §5.31.7.2", "TS 24.501 §5.3.22"]
+
+bandwidth aggregation:
+  match: [bandwidth aggregation, carrier aggregation, dual connectivity, MR-DC, EN-DC, NR-DC, NE-DC, MIMO,
+          multi-carrier, peak data rate]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [SCell activation and deactivation MAC CE, cross-carrier scheduling, CSI reporting and codebook,
+              number of MIMO layers and antenna ports, SRS for uplink MIMO]
+      clauses: ["TS 38.321 §5.9", "TS 38.214 §5.2", "TS 38.214 §5.1.1", "TS 38.214 §6.1.1", "TS 38.214 §6.2.1"]
+    RAN layer 2 procedures:
+      terms: [one HARQ entity per serving cell, split bearer PDCP, MCG and SCG MAC entities, uplink data split]
+      clauses: ["TS 38.300 §6.7", "TS 38.300 §6.8"]
+    RRC procedures:
+      terms: [SCell addition and release, SCG configuration secondary node addition, band combination UE capability,
+              PSCell change]
+      clauses: ["TS 38.300 §7.7", "TS 37.340 §10.2", "TS 37.340 §10.6"]
+    RAN to core interface procedure:
+      terms: [S-NODE ADDITION REQUEST, Xn secondary node addition, X2 SgNB addition for EN-DC]
+      clauses: ["TS 38.423 §8.3.1", "TS 36.423 §8.7.4", "TS 37.340 §10.2.2"]
+
+low latency:
+  match: [low latency, low-latency, URLLC, mini-slot, mini slot, reduced latency, latency reduction]
+  layers:
+    physical layer access setup and MAC setup procedures:
+      terms: [mini-slot PDSCH and PUSCH mapping type B, subcarrier spacing numerology and slot duration,
+              configured grant type 1 and type 2, PDCCH to PDSCH slot offset K0 and PDCCH to PUSCH offset K2,
+              HARQ-ACK timing K1 and UE processing capability 2]
+      clauses: ["TS 38.214 §5.1.2.1", "TS 38.214 §6.1.2.1", "TS 38.211 §4.2", "TS 38.211 §4.3.2",
+                "TS 38.214 §6.1.2.3", "TS 38.321 §5.8.2", "TS 38.213 §9.2.3", "TS 38.214 §5.3", "TS 38.214 §6.4"]
+    RAN layer 2 procedures:
+      terms: [logical channel prioritization, scheduling request, PDCP duplication, downlink pre-emption indication]
+      clauses: ["TS 38.321 §5.4.3.1", "TS 38.321 §5.4.4", "TS 38.213 §11.2", "TS 38.300 §16.1"]
+    RRC procedures:
+      terms: [pdsch-TimeDomainAllocationList, pusch-TimeDomainAllocationList, ConfiguredGrantConfig,
+              BWP subcarrierSpacing]
+      clauses: ["TS 38.300 §5.1"]
+    QoS:
+      terms: [delay-critical GBR resource type, packet delay budget, 5QI for URLLC]
+      clauses: ["TS 23.501 §5.7.3.4", "TS 23.501 §5.7.3.2"]

@@ -489,7 +489,8 @@ class ProcedureExplainer:
             reason, _ = strip_unsupported(reason, unsupported_terms(reason, evidence))
             if applicability == NOT_APPLICABLE_A:
                 return SectionResult(leaf, NOT_APPLICABLE, applicability=applicability, reason=reason, **base)
-        elif not selective and self.judge is not None:
+        elif not selective and self.judge is not None and term_source != "curated":
+            # curated hints already assert that this layer takes part; the writer can still answer NOT_COVERED
             if not self.judge(inputs).strip().upper().startswith("YES"):
                 return SectionResult(leaf, NOT_FOUND, **base,
                                      note="the retrieved text does not describe this layer for the procedure")
